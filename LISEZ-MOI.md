@@ -286,56 +286,47 @@ et la page de crédit **« Photographies : Ferol'B Photography »**.
 
 ---
 
-## 🔒 12. Le cadenas de l'administration (nouveau)
+## 🔒 12. Le cadenas de l'administration
 
-La page `administration.html` est désormais **protégée par un mot de passe
-personnel** : à l'ouverture, un écran de connexion (cadenas) masque tout le
-reste de la page.
+La page `administration.html` est **protégée par un mot de passe personnel** :
+à l'ouverture, un écran de connexion (cadenas) masque tout le reste de la page.
 
 ### Les grands principes
-- **Un seul compte : le vôtre.** À la première ouverture, la page vous
-  propose de **créer votre mot de passe** (10 caractères ou plus —
-  plus c'est long, plus c'est sûr).
-- **Le mot de passe n'est jamais enregistré.** Nulle part, ni en clair ni
-  « décodable ». La page ne conserve que son **empreinte** : le résultat
-  d'un calcul à sens unique (PBKDF2, 120 000 tours). Qui lit les fichiers
-  du site ne peut pas retrouver le mot de passe.
-- **~2 secondes de calcul à chaque essai.** C'est voulu : quelqu'un qui
-  essaierait des milliers de mots de passe perdrait des années.
-- **5 essais faux bloquent la porte** sur l'appareil (1 minute, puis 2,
-  4… jusqu'à 30 minutes). Oublier trop de fois = attendre ; c'est normal.
+- **La vérification se fait côté serveur.** Le mot de passe est envoyé à
+  l'API Neon (`POST /admin/connexion`), qui le compare à son empreinte
+  (PBKDF2) **cachée dans la base de données**. Les fichiers du site ne
+  contiennent ni mot de passe, ni empreinte, ni clé : quelqu'un qui
+  télécharge le site ne trouve rien à deviner hors ligne.
+- **Le serveur renvoie un jeton** (valable 12 heures) conservé dans le
+  navigateur. C'est lui qui accompagne chaque action d'administration —
+  plus aucune clé secrète n'est écrite dans le code ou dans `localStorage`.
+- **5 essais faux bloquent la porte 10 minutes**, côté serveur : la
+  limitation s'applique à l'adresse qui essaie, pas seulement à l'appareil.
 - **Fermeture automatique après 20 minutes sans activité** (bouton
   « 🔒 Verrouiller » aussi, dans le bandeau latéral).
-- **Rien ne circule sur internet :** la vérification se fait dans votre
-  propre navigateur.
 
-### La première fois
-1. Ouvrez `administration.html` → l'écran demande de **créer l'accès**.
-2. Choisissez le mot de passe, confirmez, entrez.
-3. La page télécharge un nouveau **`acces-config.js`** — remplacez l'ancien
-   fichier dans le dossier du site puis repoussez sur GitHub
-   (méthode identique aux autres exports de l'administration).
+### Ouvrir l'administration
+1. Ouvrez `administration.html` → l'écran demande votre **mot de passe**.
+2. Tapez-le : le serveur vérifie et ouvre l'espace.
+3. Rien à télécharger, rien à publier.
 
 ### Changer le mot de passe
 Dans l'administration → rubrique **Réglages** → carte **« Cadenas de
 l'administration »** : mot de passe actuel, nouveau, confirmation → le
-nouveau `acces-config.js` est téléchargé (même remplacement à faire).
+serveur enregistre le nouveau **immédiatement** (aucun fichier à
+remplacer, aucun push GitHub). C'est la marche à suivre dès qu'un doute
+existe : l'ancienne empreinte — même si elle a fuité — devient inutilisable.
 
 ### En cas d'oubli
-Si vous oubliez le mot de passe : effacez dans le fichier
-`acces-config.js` la valeur de `empreinte` (laissez `empreinte: ''`),
-remettez le fichier en ligne, et l'écran de création revient. 
-C'est le « passe-partout » de secours — gardez-le pour vous seul.
+Le mot de passe ne peut être retrouvé par personne. Il faut réécrire
+l'empreinte côté serveur : dans `.env`, remplacez la valeur de
+`ADMIN_MDP_PBKDF2` (format `sel:empreinte:tours`), puis redéployez avec
+`neon deploy --env .env --no-env-pull`.
 
-### Les limites honnêtes d'un site statique
-Le site est hébergé comme des fichiers simples (GitHub Pages) :
-- Nous avons rendu l'intrusion **très difficile** (empreinte,
-  blocage, délais) mais il faut savoir qu'un attaquant déterminé qui
-  télécharge les fichiers peut tenter de deviner le mot de passe
-  **hors ligne**. La vraie forteresse : un mot de passe **long et
-  unique** (une phrase de 4–5 mots inattendues est idéale).
-- Le rempart complémentaire : **activez la double authentification
-  (2FA) sur votre compte GitHub** — même si quelqu'un trouve le mot de
-  passe de la page, il ne pourra pas remplacer vos fichiers.
-- Pour une protection « d'entreprise » (encore plus forte), un service
-  comme Cloudflare Access peut être ajouté plus tard — à discuter.
+### Les limites honnêtes
+- L'intrusion n'est plus devinable **hors ligne** : il faut frapper le
+  serveur, qui limite les essais. La vraie forteresse reste un mot de
+  passe **long et unique** (une phrase de 4–5 mots inattendues est idéale).
+- **Activez la double authentification (2FA) sur votre compte GitHub** :
+  c'est lui qui détient les fichiers du site.
+- Un service comme Cloudflare Access peut être ajouté plus tard — à discuter.

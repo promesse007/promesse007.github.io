@@ -16,20 +16,34 @@
 // • POST /admin/media                — téléversement d'une photo du site (admin)
 // • GET  /media/:id                  — image publique gérée dans l'admin
 // • GET  /admin/confirmations         — réponses et enfants des mariés (admin)
+// • POST /admin/connexion             — le mot de passe est VÉRIFIÉ ICI,
+//   le navigateur reçoit un jeton signé valable 12 h (jamais le hash)
+// • GET  /admin/session               — valide le jeton en cours
+// • POST /admin/mot-de-passe          — change le mot de passe (admin)
 //
-// L'administrateur s'authentifie avec l'en-tête X-Admin-Cle
-// (la clé ADMIN_SECRET — jamais écrite dans le site public).
+// L'administrateur s'authentifie avec l'en-tête X-Admin-Jeton (fourni par
+// /admin/connexion) ou, en secours, X-Admin-Cle (la clé ADMIN_SECRET).
+// Aucun empreinte de mot de passe n'est publiée dans les fichiers du site :
+// le hash vit dans la base (admin_config) ou dans l'environnement secret.
 // Les photos sont gardées DANS la base (bytea) pour le premier jet ;
 // l'Object Storage Neon pourra les reprendre plus tard sans rien refaire.
 // ============================================================
 import { Hono } from "hono";
 import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
+import { createHash, pbkdf2Sync, randomBytes, timingSafeEqual } from "node:crypto";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
 attachDatabasePool(pool);
 
 const CLE_ADMIN = process.env.ADMIN_SECRET || "";
+/* « sel:empreinte:tours » — valeur de repli tant qu'aucun mot de passe
+   n'a été changé depuis l'administration. Rien de public : l'environnement
+   de la fonction n'est lisible que par Neon. */
+const MDP_INITIAL = process.env.ADMIN_MDP_PBKDF2 || "";
+const DUREE_JETON = 12 * 60 * 60;                       /* 12 heures */
+const ESSAIS_MAXIMUM = Number(process.env.ADMIN_ESSAIS_MAX || 5);
+const FENETRE_ESSAIS = Number(process.env.ADMIN_FENETRE_ESSAIS_MS || 10 * 60 * 1000);
 
 const TAILLE_MAX = 8 * 1024 * 1024;          // 8 Mo par photo
 const MIME_OK = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -39,7 +53,7 @@ function cors() {
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Admin-Cle",
+    "Access-Control-Allow-Headers": "Content-Type, X-Admin-Cle, X-Admin-Jeton",
     "Access-Control-Max-Age": "86400",
   };
 }
@@ -77,9 +91,163 @@ app.use("*", async (c, next) => {
 });
 
 /* ------------- vérification de l'administrateur ------------- */
-function estAdmin(c: any): boolean {
-  return Boolean(CLE_ADMIN) && c.req.header("X-Admin-Cle") === CLE_ADMIN;
+
+type ReglagesMdp = { sel: string; empreinte: string; iterations: number };
+
+/* Table où vit l'empreinte du mot de passe (créée à la première demande). */
+let tableAdminPromesse: Promise<void> | null = null;
+function tableAdmin(): Promise<void> {
+  if (!tableAdminPromesse) {
+    tableAdminPromesse = pool
+      .query(
+        `create table if not exists admin_config (
+           id boolean primary key default true,
+           mdp_pbkdf2 text not null,
+           maj_le timestamptz not null default now()
+         )`
+      )
+      .then(() => undefined)
+      .catch((e) => { tableAdminPromesse = null; throw e; });
+  }
+  return tableAdminPromesse;
 }
+
+function lireReglages(valeur: unknown): ReglagesMdp | null {
+  if (typeof valeur !== "string") return null;
+  const parties = valeur.split(":");
+  if (parties.length !== 3) return null;
+  const [sel, empreinte, tours] = parties;
+  const iterations = Number(tours);
+  if (!/^[0-9a-f]{16,64}$/i.test(sel)) return null;
+  if (!/^[0-9a-f]{64}$/i.test(empreinte)) return null;
+  if (!Number.isInteger(iterations) || iterations < 10000 || iterations > 2000000) return null;
+  return { sel, empreinte: empreinte.toLowerCase(), iterations };
+}
+
+/* Empreinte courante : la base d'abord (mot de passe changé depuis
+   l'administration), l'environnement ensuite (valeur d'origine). */
+async function reglagesMdp(): Promise<ReglagesMdp | null> {
+  try {
+    await tableAdmin();
+    const r = await pool.query(`select mdp_pbkdf2 from admin_config where id = true`);
+    if (r.rows.length) {
+      const cfg = lireReglages(r.rows[0].mdp_pbkdf2);
+      if (cfg) return cfg;
+    }
+  } catch {
+    /* base injoignable : on retombe sur l'environnement */
+  }
+  return lireReglages(MDP_INITIAL);
+}
+
+/* Comparaison à temps constant (pas de fuite par la durée). */
+function memeValeur(a: string, b: string): boolean {
+  const ga = Buffer.from(String(a), "utf8");
+  const gb = Buffer.from(String(b), "utf8");
+  if (ga.length !== gb.length) return false;
+  return timingSafeEqual(ga, gb);
+}
+
+function verifierMotDePasse(mdp: string, cfg: ReglagesMdp): boolean {
+  const calcule = pbkdf2Sync(String(mdp), cfg.sel, cfg.iterations, 32, "sha256").toString("hex");
+  return memeValeur(calcule, cfg.empreinte);
+}
+
+/* ---------- jeton signé : il remplace le hash côté navigateur ---------- */
+function signatureJeton(expiration: number): string {
+  return createHash("sha256").update(`${CLE_ADMIN}|jeton|${expiration}`).digest("hex");
+}
+function creerJeton(): { jeton: string; expire: number } {
+  const expire = Math.floor(Date.now() / 1000) + DUREE_JETON;
+  return { jeton: `${expire}.${signatureJeton(expire)}`, expire };
+}
+function jetonValide(valeur: unknown): boolean {
+  if (typeof valeur !== "string" || !CLE_ADMIN) return false;
+  const point = valeur.indexOf(".");
+  if (point < 1) return false;
+  const expiration = Number(valeur.slice(0, point));
+  if (!Number.isFinite(expiration) || expiration * 1000 < Date.now()) return false;
+  return memeValeur(valeur.slice(point + 1), signatureJeton(expiration));
+}
+
+/* ---------- limitation des essais sur /admin/connexion ---------- */
+type Tentative = { essais: number; depuis: number };
+const tentatives = new Map<string, Tentative>();
+
+function ipDe(c: any): string {
+  const enTete = c.req.header("x-forwarded-for") || c.req.header("x-real-ip") || "";
+  return enTete.split(",")[0].trim() || "inconnu";
+}
+function purgerTentatives(): void {
+  const maintenant = Date.now();
+  for (const [cle, t] of tentatives) {
+    if (maintenant - t.depuis > FENETRE_ESSAIS) tentatives.delete(cle);
+  }
+}
+function limiteConnexion(cle: string): { autorise: boolean; residue: number } {
+  purgerTentatives();
+  const t = tentatives.get(cle);
+  if (!t || t.essais < ESSAIS_MAXIMUM) return { autorise: true, residue: 0 };
+  const reste = t.depuis + FENETRE_ESSAIS - Date.now();
+  return { autorise: false, residue: Math.max(1, Math.ceil(reste / 1000)) };
+}
+function noterEchec(cle: string): number {
+  purgerTentatives();
+  const t = tentatives.get(cle) || { essais: 0, depuis: Date.now() };
+  if (t.essais === 0) t.depuis = Date.now();
+  t.essais += 1;
+  tentatives.set(cle, t);
+  return Math.max(0, ESSAIS_MAXIMUM - t.essais);
+}
+
+function estAdmin(c: any): boolean {
+  if (jetonValide(c.req.header("X-Admin-Jeton"))) return true;
+  const cle = c.req.header("X-Admin-Cle");
+  return Boolean(CLE_ADMIN) && Boolean(cle) && memeValeur(cle, CLE_ADMIN);
+}
+
+/* ============ POST /admin/connexion — le mot de passe, ici ============ */
+app.post("/admin/connexion", async (c) => {
+  const ip = ipDe(c);
+  const limite = limiteConnexion(ip);
+  if (!limite.autorise) {
+    return c.json(
+      { erreur: "Trop d'essais. La porte se rouvre dans " +
+          Math.max(1, Math.ceil(limite.residue / 60)) + " minute(s).",
+        residue: limite.residue },
+      429,
+      { "Cache-Control": "no-store" }
+    );
+  }
+
+  let entree: any;
+  try { entree = await c.req.json(); }
+  catch { return c.json({ erreur: "Données illisibles." }, 400); }
+
+  const mdp = typeof entree?.mdp === "string" ? entree.mdp : "";
+  if (!mdp || mdp.length > 512) return c.json({ erreur: "Mot de passe manquant." }, 400);
+
+  const cfg = await reglagesMdp();
+  if (!cfg) {
+    return c.json({ erreur: "Le mot de passe n'est pas encore configuré sur le serveur." }, 503);
+  }
+
+  if (!verifierMotDePasse(mdp, cfg)) {
+    const restants = noterEchec(ip);
+    return c.json(
+      { erreur: restants > 0
+          ? "Mot de passe incorrect — " + restants + " essai(s) avant le blocage temporaire."
+          : "Porte bloquée : réessayez plus tard.",
+        residue: 0 },
+      401,
+      { "Cache-Control": "no-store" }
+    );
+  }
+
+  tentatives.delete(ip);
+  const { jeton, expire } = creerJeton();
+  return c.json({ ok: true, jeton, expire }, 200, { "Cache-Control": "no-store" });
+});
 
 /* ============ POST /souvenirs — dépôt d'un invité ============ */
 app.post("/souvenirs", async (c) => {
@@ -190,9 +358,55 @@ app.get("/photo/:id", async (c) => {
 
 /* ============ Zone administrateur ============ */
 function gardeAdmin(c: any, suite: () => any) {
-  if (!estAdmin(c)) return c.text("Accès refusé (clé d'administration absente ou fausse).", 401);
+  if (!estAdmin(c)) return c.text("Accès refusé (jeton absent, expiré ou faux).", 401);
   return suite();
 }
+
+/* ============ GET /admin/session — le jeton est-il encore bon ? ============ */
+app.get("/admin/session", (c) =>
+  gardeAdmin(c, () => c.json({ ok: true }, 200, { "Cache-Control": "no-store" }))
+);
+
+/* ============ POST /admin/mot-de-passe — changement côté serveur ============
+   Rien à télécharger ni à repousser : le nouveau mot de passe est
+   enregistré dans la base, et l'ancien hash public devient inutilisable. */
+app.post("/admin/mot-de-passe", async (c) =>
+  gardeAdmin(c, async () => {
+    let entree: any;
+    try { entree = await c.req.json(); }
+    catch { return c.json({ erreur: "Données illisibles." }, 400); }
+
+    const ancien = typeof entree?.ancien === "string" ? entree.ancien : "";
+    const nouveau = typeof entree?.nouveau === "string" ? entree.nouveau : "";
+    if (!ancien || !nouveau) return c.json({ erreur: "Remplissez les deux mots de passe." }, 400);
+    if (nouveau.length < 10) {
+      return c.json({ erreur: "Le nouveau mot de passe doit faire au moins 10 caractères." }, 400);
+    }
+    if (nouveau.length > 512) return c.json({ erreur: "Mot de passe trop long." }, 400);
+
+    const cfg = await reglagesMdp();
+    if (!cfg) return c.json({ erreur: "Mot de passe non configuré sur le serveur." }, 503);
+    if (!verifierMotDePasse(ancien, cfg)) {
+      return c.json({ erreur: "Le mot de passe actuel est incorrect." }, 401);
+    }
+
+    const sel = randomBytes(16).toString("hex");
+    const iterations = 210000;
+    const empreinte = pbkdf2Sync(nouveau, sel, iterations, 32, "sha256").toString("hex");
+    try {
+      await tableAdmin();
+      await pool.query(
+        `insert into admin_config (id, mdp_pbkdf2, maj_le)
+         values (true, $1, now())
+         on conflict (id) do update set mdp_pbkdf2 = excluded.mdp_pbkdf2, maj_le = now()`,
+        [`${sel}:${empreinte}:${iterations}`]
+      );
+    } catch {
+      return c.json({ erreur: "Enregistrement impossible sur le serveur." }, 500);
+    }
+    return c.json({ ok: true }, 200, { "Cache-Control": "no-store" });
+  })
+);
 
 app.get("/admin/souvenirs", async (c) =>
   gardeAdmin(c, async () => {

@@ -289,20 +289,16 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
     <form id="acces-form" autocomplete="off">
       <div id="acces-champ-mdp" class="acces-champ">
         <label for="acces-mdp">Votre mot de passe</label>
-        <input type="password" id="acces-mdp" autocomplete="new-password" spellcheck="false">
-      </div>
-      <div id="acces-champ-mdp2" class="acces-champ" hidden>
-        <label for="acces-mdp2">Confirmez le même mot de passe</label>
-        <input type="password" id="acces-mdp2" autocomplete="new-password" spellcheck="false">
+        <input type="password" id="acces-mdp" autocomplete="current-password" spellcheck="false">
       </div>
       <button type="submit" id="acces-entrer" class="acces-bouton">Entrer</button>
     </form>
-    <button type="button" id="acces-telecharger" class="acces-bouton doux" hidden>&#8679; Télécharger acces-config.js mis à jour</button>
     <p id="acces-message" role="status" aria-live="polite"></p>
     <p class="acces-note">
-      Vos éléments restent dans <b>cet appareil</b> : rien n'est enregistré en ligne.<br>
-      Le mot de passe n'est jamais conservé nulle part — seule une « empreinte »
-      (un calcul à sens unique, impossible à déchiffrer) voyage pour le vérifier.
+      Le mot de passe est vérifié par le <b>serveur</b> : aucune empreinte
+      n'est publiée dans les fichiers du site, rien à télécharger ni à
+      repousser.<br>
+      Après 20 minutes sans activité, la page se referme d'elle-même.
     </p>
   </div>
 </div>
@@ -412,7 +408,7 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
     </div>
     <div class="carte">
       <h2>Photos publiées</h2>
-      <p class="descr">La suppression est envoyée immédiatement au site si votre clé est enregistrée dans « Souvenirs des invités ». Sans clé, la photo est seulement retirée de cette page : ajoutez la clé puis utilisez « Enregistrer en ligne ».</p>
+      <p class="descr">La suppression est envoyée immédiatement au site si votre session est ouverte. Sinon, la photo est seulement retirée de cette page : reconnectez-vous puis utilisez « Enregistrer en ligne ».</p>
       <div class="deux-cols">
         <div>
           <label>Filtrer par catégorie</label>
@@ -589,16 +585,11 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
       <p>Les photos et textes déposés par les invités, directement depuis le site. Rien ne paraît en ligne avant ton accord&nbsp;: « Publier » montre le souvenir à tout le monde, « Refuser » le supprime définitivement.</p>
     </div>
     <div class="carte">
-      <h2>Clé de modération</h2>
-      <p class="descr">La clé que l'assistant t'a remise (fichier <code>CLE-MODERATION.txt</code>). Elle reste dans ce navigateur&nbsp;— elle n'est jamais écrite dans les fichiers du site.</p>
-      <div class="deux-cols">
-        <div>
-          <label>Clé de modération</label>
-          <input type="password" id="mod-cle" autocomplete="off" placeholder="Colle la clé ici">
-        </div>
-      </div>
-      <button class="btn principal" id="mod-cle-enregistrer" style="margin-top:14px">&#128274; Enregistrer la clé et charger les souvenirs</button>
-      <p class="descr" id="mod-etat" role="status" aria-live="polite" style="margin-top:12px">Pour protéger l’administration, collez la clé puis cliquez sur « Enregistrer la clé et charger les souvenirs ».</p>
+      <h2>Session d'administration</h2>
+      <p class="descr">Vous êtes connecté(e) grâce au mot de passe saisi à l'ouverture de la page. Le serveur
+        vérifie la session à chaque action&nbsp;: aucune clé secrète n'est stockée dans ce navigateur, et rien
+        n'est écrit dans les fichiers du site.</p>
+      <p class="descr" id="mod-etat" role="status" aria-live="polite" style="margin-top:12px">Chargement des souvenirs…</p>
     </div>
     <div class="carte" id="mod-carte-attente" hidden>
       <h2>&#9203; En attente de ta décision</h2>
@@ -643,7 +634,7 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
         <button class="btn principal" id="couleurs-enregistrer">&#128190; Enregistrer les modifications</button>
         <button class="btn dangereux" id="couleurs-restaurer" style="margin-left:8px">Restaurer le thème par défaut</button>
       </div>
-      <p class="descr" style="margin-top:10px">« Enregistrer » publie la palette sur le site et dans le livre des souvenirs. Une clé d’administration est nécessaire. « Restaurer » remet « Sakura &amp; or doux ».</p>
+      <p class="descr" style="margin-top:10px">« Enregistrer » publie la palette sur le site et dans le livre des souvenirs. Une session d’administration ouverte est nécessaire. « Restaurer » remet « Sakura &amp; or doux ».</p>
     </div>
     <div class="carte">
       <h2>Musique</h2>
@@ -659,7 +650,7 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
     </div>
     <div class="carte">
       <h2>Cadenas de l'administration</h2>
-      <p class="descr">Change ici le mot de passe qui protège cette page. Il te faudra d'abord votre mot de passe <b>actuel</b>, puis télécharger le nouveau <code>acces-config.js</code> et remplacer l'ancien fichier dans le dossier du site (et le repousser sur GitHub). Rien n'est envoyé sur internet.</p>
+      <p class="descr">Change ici le mot de passe qui protège cette page. Il te faut d'abord votre mot de passe <b>actuel</b>, puis le nouveau (10 caractères ou plus). Le serveur l'enregistre immédiatement&nbsp;: <b>plus rien à télécharger, plus rien à repousser sur GitHub</b>, et l'ancienne empreinte publique devient inutilisable.</p>
       <div class="deux-cols">
         <div><label>Mot de passe actuel</label><input type="password" id="cac-actuel" autocomplete="off"></div>
         <div><label>Nouveau mot de passe (10 caractères ou plus)</label><input type="password" id="cac-nouveau" autocomplete="off"></div>
@@ -679,8 +670,6 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
 
 <script src="galerie.js"></script>
 <script src="livre-data.js"></script>
-<script src="acces-admin.js"></script>
-<script src="acces-config.js"></script>
 <script src="site-content.js"></script>
 <script>
 /* Toute la logique de l'administration est enfermée dans __demarrerAdmin :
@@ -912,7 +901,7 @@ window.__demarrerAdmin = function () {
       enLigne.addEventListener('click', function () {
         var cle = lireCleModo();
         if (!cle) {
-          floater('Collez d\u2019abord votre clé dans « Souvenirs des invités » pour publier les photos.', 6000);
+          floater('Session expirée — rouvrez la page et reconnectez-vous pour publier les photos.', 6000);
           return;
         }
         enLigne.disabled = true;
@@ -958,7 +947,7 @@ window.__demarrerAdmin = function () {
         if (lireCleModo()) {
           enregistrerContenuEnLigne('Photo supprimée du site pour tous les visiteurs.');
         } else {
-          floater('Photo retirée ici, mais pas encore du site : ajoutez votre clé dans « Souvenirs des invités », puis enregistrez en ligne.', 7000);
+          floater('Photo retirée ici, mais pas encore du site : reconnectez-vous, puis enregistrez en ligne.', 7000);
         }
       }
     });
@@ -1131,26 +1120,19 @@ window.__demarrerAdmin = function () {
   });
   $('#sou-annuler').addEventListener('click', fermerAssistant);
 
-  /* ========== MODÉRATION : souvenirs des invités ========== */
-  /* Dépôt en ligne → clé secrète de modération (jamais dans le site,
-     stockée uniquement dans ce navigateur via localStorage). */
-  var URL_API      = 'https://br-falling-lab-b9lsl3j6-souvenirs.compute.c-7.eu-central-1.aws.neon.tech';
-  var CLE_STOCKAGE = 'cle-moderation-souvenirs';
+  /* ========== MODÉRATION : souvenirs des invités ==========
+     L'administration s'authentifie avec le jeton délivré par
+     POST /admin/connexion (rôle joué autrefois par la clé de modération). */
+  var URL_API = 'https://br-falling-lab-b9lsl3j6-souvenirs.compute.c-7.eu-central-1.aws.neon.tech';
 
   function lireCleModo() {
-    try { return localStorage.getItem(CLE_STOCKAGE) || ''; } catch (e) { return ''; }
-  }
-  function sauverCleModo(cle) {
-    try {
-      if (cle) localStorage.setItem(CLE_STOCKAGE, cle);
-      else localStorage.removeItem(CLE_STOCKAGE);
-    } catch (e) {}
+    return (window.jetonAdmin && window.jetonAdmin()) || '';
   }
   function cleModo() {
-    return $('#mod-cle').value.trim() || lireCleModo();
+    return lireCleModo();
   }
   function entetesModo() {
-    return { 'X-Admin-Cle': cleModo() || '' };
+    return { 'X-Admin-Jeton': lireCleModo() };
   }
 
   function apercuPhoto(id, cible) {
@@ -1213,7 +1195,7 @@ window.__demarrerAdmin = function () {
         })
         .catch(function () {
           bPrincipal.disabled = false;
-          floater('Action impossible — la clé est-elle correcte ? La connexion tient-elle ?');
+          floater('Action impossible — session expirée ou connexion manquante.');
         });
     });
     actions.appendChild(bPrincipal);
@@ -1232,7 +1214,7 @@ window.__demarrerAdmin = function () {
           .then(function () { floater('Souvenir refusé et supprimé.'); chargerModeration(); })
           .catch(function () {
             bRefuser.disabled = false;
-            floater('Action impossible — la clé est-elle correcte ?');
+            floater('Action impossible — session expirée.');
           });
       });
       actions.appendChild(bRefuser);
@@ -1245,7 +1227,7 @@ window.__demarrerAdmin = function () {
     var etat = $('#mod-etat');
     if (!$('#mod-carte-attente')) return;
     if (!cleModo()) {
-      if (etat) etat.textContent = 'Clé non enregistrée pour cette adresse. Collez-la ci-dessus. Chaque adresse du site (Render ou GitHub Pages) garde sa propre clé.';
+      if (etat) etat.textContent = 'Session expirée. Fermez et rouvrez la page, puis tapez votre mot de passe : les souvenirs reviennent.';
       return;
     }
     if (etat) etat.textContent = 'Chargement des souvenirs en attente…';
@@ -1269,33 +1251,11 @@ window.__demarrerAdmin = function () {
         else floater(enAttente.length + ' souvenir(s) en attente · ' + publies.length + ' publié(s).');
       })
       .catch(function (err) {
-        if (etat) etat.textContent = 'Impossible de charger la liste (' + (err && err.message ? err.message : 'connexion ou clé') + '). Vérifiez la clé pour cette adresse et réessayez.';
-        floater('Chargement impossible : clé fausse ou connexion manquante.');
+        if (etat) etat.textContent = 'Impossible de charger la liste (' + (err && err.message ? err.message : 'connexion') + ').';
+        floater('Chargement impossible : session expirée ou connexion manquante.');
       });
   }
 
-  $('#mod-cle').value = lireCleModo();
-  $('#mod-cle-enregistrer').addEventListener('click', function () {
-    var cle = $('#mod-cle').value.trim();
-    if (!cle) { floater('La clé est vide — colle-la depuis CLE-MODERATION.txt.'); return; }
-    var etat = $('#mod-etat');
-    if (etat) etat.textContent = 'Vérification de la clé auprès du serveur…';
-    sauverCleModo(cle);
-    fetch(URL_API + '/admin/souvenirs', { headers: { 'X-Admin-Cle': cle } })
-      .then(function (r) {
-        if (!r.ok) throw new Error('clé fausse');
-        return r.json();
-      })
-      .then(function () {
-        floater('Clé enregistrée dans ce navigateur — souvenirs chargés.');
-        chargerModeration();
-      })
-      .catch(function () {
-        sauverCleModo('');
-        if (etat) etat.textContent = 'Clé refusée. Vérifiez-la, puis réessayez sur cette même adresse du site.';
-        floater('Cette clé est refusée par le serveur — vérifie-la (copie complète, sans espaces).');
-      });
-  });
   $('#mod-rafraichir').addEventListener('click', chargerModeration);
 
   /* ========== EXPORT galerie.js ========== */
@@ -1541,14 +1501,14 @@ window.__demarrerAdmin = function () {
     if (!etat || !zone) return;
     var cle = cleModo();
     if (!cle) {
-      etat.textContent = 'Clé non enregistrée pour cette adresse. Ouvrez « Souvenirs des invités » et enregistrez votre clé, puis revenez ici.';
-      zone.innerHTML = '<tr><td colspan="7">La clé de modération est nécessaire pour lire les réponses privées.</td></tr>';
+      etat.textContent = 'Session expirée. Fermez et rouvrez la page, puis tapez votre mot de passe pour lire les réponses privées.';
+      zone.innerHTML = '<tr><td colspan="7">Une session d’administration est nécessaire pour lire les réponses privées.</td></tr>';
       return;
     }
     etat.textContent = 'Chargement des réponses…';
-    fetch(URL_API + '/admin/confirmations', { headers: { 'X-Admin-Cle': cle }, cache: 'no-store' })
+    fetch(URL_API + '/admin/confirmations', { headers: { 'X-Admin-Jeton': cle }, cache: 'no-store' })
       .then(function (r) {
-        if (!r.ok) throw new Error(r.status === 401 ? 'clé refusée' : 'réponse ' + r.status);
+        if (!r.ok) throw new Error(r.status === 401 ? 'session expirée' : 'réponse ' + r.status);
         return r.json();
       })
       .then(function (donnees) {
@@ -1582,7 +1542,7 @@ window.__demarrerAdmin = function () {
             if (!window.confirm('Supprimer cette réponse de présence ?')) return;
             retirer.disabled = true;
             fetch(URL_API + '/admin/confirmations/' + encodeURIComponent(rep.id), {
-              method: 'DELETE', headers: { 'X-Admin-Cle': cleModo() }
+              method: 'DELETE', headers: { 'X-Admin-Jeton': cleModo() }
             }).then(function (r) {
               if (!r.ok) throw new Error('réponse ' + r.status);
               return r.json();
@@ -1591,7 +1551,7 @@ window.__demarrerAdmin = function () {
               chargerConfirmationsPresence();
             }).catch(function () {
               retirer.disabled = false;
-              floater('Suppression impossible : vérifiez la clé et la connexion.');
+              floater('Suppression impossible : session expirée ou connexion manquante.');
             });
           });
           actions.appendChild(retirer);
@@ -1602,7 +1562,7 @@ window.__demarrerAdmin = function () {
         afficherEnfantsMaris(Array.isArray(donnees.enfants_maries) ? donnees.enfants_maries : []);
       })
       .catch(function (err) {
-        etat.textContent = 'Impossible de charger les réponses (' + (err.message || 'connexion') + '). Vérifiez votre clé pour cette adresse.';
+        etat.textContent = 'Impossible de charger les réponses (' + (err.message || 'connexion') + '). Rouvrez la page et reconnectez-vous.';
         zone.innerHTML = '<tr><td colspan="7">Chargement impossible.</td></tr>';
       });
   }
@@ -1627,12 +1587,12 @@ window.__demarrerAdmin = function () {
       retirer.addEventListener('click', function () {
         if (!window.confirm('Retirer cet enfant de la liste privée ?')) return;
         fetch(URL_API + '/admin/enfants-maries/' + encodeURIComponent(enfant.id), {
-          method: 'DELETE', headers: { 'X-Admin-Cle': cleModo() }
+          method: 'DELETE', headers: { 'X-Admin-Jeton': cleModo() }
         }).then(function (r) {
           if (!r.ok) throw new Error('réponse ' + r.status);
           return r.json();
         }).then(chargerConfirmationsPresence).catch(function () {
-          floater('Suppression impossible : vérifiez la clé et la connexion.');
+          floater('Suppression impossible : session expirée ou connexion manquante.');
         });
       });
       ligne.appendChild(texte);
@@ -1649,12 +1609,12 @@ window.__demarrerAdmin = function () {
     if (!nom) { floater('Indiquez le prénom de l’enfant.'); return; }
     if (age !== null && (!Number.isInteger(age) || age < 0 || age > 30)) { floater('Vérifiez l’âge saisi.'); return; }
     var cle = cleModo();
-    if (!cle) { floater('Enregistrez d’abord la clé dans « Souvenirs des invités ».'); return; }
+    if (!cle) { floater('Session expirée : rouvrez la page et reconnectez-vous.'); return; }
     var bouton = this;
     bouton.disabled = true;
     fetch(URL_API + '/admin/enfants-maries', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Admin-Cle': cle },
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Jeton': cle },
       body: JSON.stringify({ nom: nom, cote: $('#enfant-marie-cote').value, age: age })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (rep) {
@@ -1935,7 +1895,7 @@ window.__demarrerAdmin = function () {
   rafraichirDashboard();
 
   /* ========== CONTENU EN LIGNE : CHARGEMENT À L'OUVERTURE ==========
-     Si une clé d'administration est déjà enregistrée sur cet appareil,
+     Si une session d'administration est déjà ouverte sur cet appareil,
      l'espace d'édition se charge du contenu en ligne (source officielle)
      plutôt que du contenu local : modifier + « Enregistrer en ligne »
      reste fidèle, quel que soit l'appareil utilisé. */
@@ -1997,7 +1957,7 @@ window.__demarrerAdmin = function () {
           floater('Contenu en ligne chargé — vos modifications partent de la version publiée.', 6000);
         }
       })
-      .catch(function () { /* hors ligne ou clé absente : contenu local conservé */ });
+      .catch(function () { /* hors ligne ou session absente : contenu local conservé */ });
   }
   setTimeout(chargerContenuEnLigne, 300);
 
@@ -2021,7 +1981,7 @@ window.__demarrerAdmin = function () {
   function enregistrerContenuEnLigne(messageSucces) {
     var cle = lireCleModo();
     if (!cle) {
-      floater('Collez d’abord votre clé dans « Souvenirs des invités » pour publier les changements.', 6000);
+      floater('Session expirée : rouvrez la page et reconnectez-vous pour publier les changements.', 6000);
       return Promise.resolve(false);
     }
     if (!window.SiteContent || !window.SiteContent.save) {
@@ -2063,24 +2023,23 @@ window.__demarrerAdmin = function () {
 <script>
 /* ==========================================================
    CADENAS — contrôle d'accès personnel de l'administration
-   • Première ouverture : création du mot de passe (10+ caractères),
-     puis téléchargement de acces-config.js mis à jour.
-   • Ouvertures suivantes : vérification par empreinte PBKDF2
-     (~2 s de calcul volontaire à chaque essai).
-   • 5 essais faux = blocage croissant sur cet appareil.
+   • Le mot de passe est vérifié CÔTÉ SERVEUR
+     (POST /admin/connexion) : aucun hash n'est publié dans les
+     fichiers du site, rien à télécharger ni à repousser.
+   • Le serveur renvoie un jeton signé valable 12 h, gardé ici.
+   • 5 essais faux = blocage temporaire appliqué par le serveur.
    • Verrouillage auto après 20 min sans activité.
    ========================================================== */
 (function () {
   'use strict';
 
+  var API = 'https://br-falling-lab-b9lsl3j6-souvenirs.compute.c-7.eu-central-1.aws.neon.tech';
+  var CLE_JETON = 'admin-jeton';
   var $ = function (s) { return document.querySelector(s); };
   var ecran = document.getElementById('ecran-acces');
   var idMdp = document.getElementById('acces-mdp');
-  var idMdp2 = document.getElementById('acces-mdp2');
   var idEntrer = document.getElementById('acces-entrer');
   var idMessage = document.getElementById('acces-message');
-  var idTelech = document.getElementById('acces-telecharger');
-  var FICHIER = 'acces-config.js';
 
   /* petit message d'info dans le bandeau (utilisé par la carte des Réglages) */
   var annonceT = null;
@@ -2092,204 +2051,146 @@ window.__demarrerAdmin = function () {
     annonceT = window.setTimeout(function () { a.classList.remove('visible'); }, 4200);
   };
 
-  /* ---------- réglages courants (fichier + miroir local) ---------- */
-  function lireMiroir() {
-    try { return JSON.parse(localStorage.getItem('acces-miroir') || 'null'); }
-    catch (e) { return null; }
+  /* ---------- jeton de session (remplace l'ancienne empreinte) ---------- */
+  function lireJeton() {
+    try {
+      var j = JSON.parse(localStorage.getItem(CLE_JETON) || 'null');
+      return (j && typeof j.jeton === 'string' && j.expire > Date.now()) ? j.jeton : null;
+    } catch (e) { return null; }
   }
-  function reglagesCourants() {
-    var cfg = window.ACCES_ADMIN || {};
-    var m = lireMiroir();
-    return {
-      sel:        (m && m.sel)        || cfg.sel        || '',
-      empreinte:  (m && m.empreinte)  || cfg.empreinte  || '',
-      iterations: (m && m.iterations) || cfg.iterations || 120000
-    };
+  function enregistrerJeton(jeton, expire) {
+    try { localStorage.setItem(CLE_JETON, JSON.stringify({ jeton: jeton, expire: expire * 1000 })); }
+    catch (e) {}
   }
-  function enregistrerMiroir(r) {
-    try { localStorage.setItem('acces-miroir', JSON.stringify(r)); } catch (e) {}
+  function oublierJeton() {
+    try { localStorage.removeItem(CLE_JETON); } catch (e) {}
   }
+  /* Utilisé par toute la logique de l'administration (et site-content.js). */
+  window.jetonAdmin = function () { return lireJeton() || ''; };
 
-  /* ---------- calcul (dans un setTimeout : l'écran se dessine d'abord) ---------- */
-  function calculerEmpreinte(mdp) {
-    var r = reglagesCourants();
-    return new Promise(function (resoudre) {
-      window.setTimeout(function () {
-        resoudre(window.EMPREINTE(mdp, r.sel, r.iterations));
-      }, 50);
-    });
-  }
-
-  /* comparaison sans fuite de temps */
-  function memeHeure(a, b) {
-    var d = (a.length === b.length ? 0 : 1);
-    for (var i = 0; i < Math.max(a.length, b.length); i++) {
-      d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-    }
-    return d === 0;
-  }
-
-  function contenuConfig(sel, empreinte, iterations) {
-    return '/* ==========================================================\n' +
-           '   Configuration du cadenas de l\'administration\n' +
-           '   Fichier mis à jour automatiquement (mot de passe jamais inscrit).\n' +
-           '   ========================================================== */\n' +
-           'window.ACCES_ADMIN = {\n' +
-           '  sel: "' + sel + '",\n' +
-           '  empreinte: "' + empreinte + '",\n' +
-           '  iterations: ' + iterations + '\n' +
-           '};\n';
-  }
-
-  function telechargerConfig(sel, empreinte, iterations) {
-    var blob = new Blob([contenuConfig(sel, empreinte, iterations)], { type: 'text/javascript;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = FICHIER;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    window.setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-  }
+  /* Nettoyage de l'ancien système : plus aucune empreinte ni clé
+     secrète ne doit dormir dans le stockage du navigateur. */
+  try {
+    ['acces-miroir', 'acces-essais', 'acces-blocage', 'cle-moderation-souvenirs']
+      .forEach(function (cle) { localStorage.removeItem(cle); });
+  } catch (e) {}
 
   function dire(txt, erreur) {
     idMessage.textContent = txt;
     idMessage.className = erreur ? 'erreur' : '';
   }
 
-  /* ---------- mode = création ou vérification ---------- */
-  var reglages = reglagesCourants();
-  var enCreation = !reglages.empreinte;
-
-  function montrerChamps() {
-    document.getElementById('acces-champ-mdp2').hidden = !enCreation;
-    idEntrer.textContent = enCreation ? 'Créer mon accès' : 'Entrer';
-    let passe = document.querySelector('#acces-sous-titre');
-    passe.textContent = enCreation
-      ? 'Première visite : choisissez le mot de passe qui protègera cet espace.'
-      : 'Tapez votre mot de passe personnel. (Attention : 5 essais faux bloquent la porte.)';
-  }
-  montrerChamps();
-
+  /* ---------- vérification : le serveur tranche ---------- */
   document.getElementById('acces-form').addEventListener('submit', function (e) {
     e.preventDefault();
     if (idEntrer.disabled) return;
     var mdp = idMdp.value;
-    var mdp2 = idMdp2.value;
 
     if (!mdp) { dire('Écrivez votre mot de passe.', true); return; }
 
-    if (enCreation) {
-      if (mdp.length < 10) { dire('Choisissez au moins 10 caractères — c\'est ce qui rend votre accès difficile à deviner.', true); return; }
-      if (mdp !== mdp2) { dire('Les deux lignes ne sont pas identiques — corrigez la confirmation.', true); return; }
-      dire('Création de votre empreinte… (~2 secondes de calcul de protection)');
-      idEntrer.disabled = true;
-      calculerEmpreinte(mdp).then(function (empreinte) {
-        var n = reglagesCourants();
-        n.empreinte = empreinte;
-        enregistrerMiroir(n);
-        essaisLiees = 0;
-        try { localStorage.removeItem('acces-blocage'); localStorage.removeItem('acces-essais'); } catch (e3) {}
-        dire('Accès créé ✓ Téléchargez maintenant le fichier mis à jour (il remplace l\'ancien dans le dossier du site).');
-        idTelech.hidden = false;
-        idTelech.dataset.sel = n.sel;
-        idTelech.dataset.empreinte = empreinte;
-        idTelech.dataset.iterations = n.iterations;
-        enCreation = false;
-        montrerChamps();
-        idEntrer.disabled = false;
-        idMdp.value = ''; idMdp2.value = '';
-        idEntrer.focus();
-      });
-      return;
-    }
-
-    /* ---- mode vérification ---- */
-    dire('Vérification… (~2 secondes)');
+    dire('Vérification auprès du serveur…');
     idEntrer.disabled = true;
-    calculerEmpreinte(mdp).then(function (empreinte) {
-      idEntrer.disabled = false;
-      if (memeHeure(empreinte, reglagesCourants().empreinte)) {
-        essaisLiees = 0;
-        try { localStorage.removeItem('acces-blocage'); localStorage.removeItem('acces-essais'); } catch (e2) {}
-        deverrouiller('');
-      } else {
-        echoue();
-      }
-    });
+    fetch(API + '/admin/connexion', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mdp: mdp })
+    })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          return { statut: r.status, donnees: d || {} };
+        });
+      })
+      .then(function (rep) {
+        idEntrer.disabled = false;
+        if (rep.statut === 200 && rep.donnees.jeton) {
+          enregistrerJeton(rep.donnees.jeton, rep.donnees.expire);
+          idMdp.value = '';
+          deverrouiller('Bon retour !');
+          return;
+        }
+        if (rep.statut === 429) {
+          bloquer(residueOu(rep.donnees.residue, 600),
+                  rep.donnees.erreur || 'Trop d\'essais : la porte est bloquée.');
+          return;
+        }
+        if (rep.statut === 503) {
+          dire(rep.donnees.erreur || 'Mot de passe non configuré sur le serveur.', true);
+          return;
+        }
+        if (rep.statut === 404 || rep.statut === 405) {
+          dire('Le serveur n\'a pas encore reçu la dernière mise à jour — réessayez dans quelques minutes.', true);
+          return;
+        }
+        if (rep.statut === 0 || rep.statut >= 500) {
+          dire('Serveur injoignable — vérifiez la connexion internet.', true);
+          return;
+        }
+        echoue(rep.donnees.erreur || 'Mot de passe incorrect.');
+      })
+      .catch(function () {
+        idEntrer.disabled = false;
+        dire('Serveur injoignable — vérifiez la connexion internet.', true);
+      });
   });
 
-  idTelech.addEventListener('click', function () {
-    telechargerConfig(idTelech.dataset.sel, idTelech.dataset.empreinte, Number(idTelech.dataset.iterations));
-    dire('Fichier téléchargé ✓ Remplacez l\'ancien acces-config.js dans le dossier du site, puis repoussez sur GitHub.');
-  });
+  function residueOu(valeur, defaut) {
+    var n = Number(valeur);
+    return isFinite(n) && n > 0 ? Math.ceil(n) : defaut;
+  }
 
-  /* ---------- blocage après essais ---------- */
-  var essaisLiees = 0; /* nombre d'essais faux enregistrés (liés au blocage) */
-  function essaisEnregistres() {
-    try { return Math.max(0, parseInt(localStorage.getItem('acces-essais') || '0', 10) || 0); }
-    catch (e) { return 0; }
-  }
-  function enregistrerEssais(n) {
-    try { localStorage.setItem('acces-essais', String(n)); } catch (e) {}
-  }
-  function blocageActif() {
-    try {
-      var b = JSON.parse(localStorage.getItem('acces-blocage') || 'null');
-      return (b && Date.now() < b.jusqua) ? b : null;
-    } catch (e) { return null; }
-  }
-  function dureeBlocage(nEssais) {
-    var minutes = Math.min(30, 1 * Math.pow(2, Math.max(0, nEssais - 5)));
-    return minutes;
-  }
-  function echoue() {
-    essaisLiees = essaisEnregistres() + 1;
-    enregistrerEssais(essaisLiees);
+  /* ---------- essais : le serveur compte, on affiche ---------- */
+  function echoue(message) {
     idMdp.value = '';
-    if (essaisLiees >= 5) {
-      var minutes = dureeBlocage(essaisLiees);
-      var jusqua = Date.now() + minutes * 60000;
-      try { localStorage.setItem('acces-blocage', JSON.stringify({ jusqua: jusqua })); } catch (e) {}
-      dire('Porte bloquée pendant ' + minutes + ' minute(s) : 5 essais faux. Réessayez après ce délai.', true);
-      decompte(minutes * 60000);
-    } else {
-      dire('Mot de passe incorrect — essai ' + essaisLiees + ' sur 5. La 5ᵉ erreur bloque la porte.', true);
-    }
+    dire(message || 'Mot de passe incorrect.', true);
+    idMdp.focus();
   }
-  function decompte(msRestant) {
+  function bloquer(secondes, message) {
+    idMdp.value = '';
+    decompte(Math.max(1, secondes) * 1000, message);
+  }
+  function decompte(msRestant, message) {
     var fin = Date.now() + msRestant;
     idEntrer.disabled = true;
-    idMdp.disabled = true; idMdp2.disabled = true;
+    idMdp.disabled = true;
     clearInterval(compteT);
     compteT = setInterval(function () {
       var restant = fin - Date.now();
       if (restant <= 0) {
         clearInterval(compteT);
-        idEntrer.disabled = false; idMdp.disabled = false; idMdp2.disabled = false;
+        idEntrer.disabled = false; idMdp.disabled = false;
         dire('Porte débloquée — reprenez, en vérifiant lentement votre mot de passe.');
         return;
       }
       var min = Math.floor(restant / 60000);
       var sec = Math.floor((restant % 60000) / 1000);
-      dire('Porte bloquée — réessayez dans ' + min + ' min ' + sec + ' s.', true);
+      dire((message || 'Porte bloquée : 5 essais faux.') + ' Réessayez dans ' + min + ' min ' + sec + ' s.', true);
     }, 1000);
   }
   var compteT = null;
 
-  /* au chargement : si un blocage est actif, montre le décompte immédiatement */
-  var blocExistant = blocageActif();
-  if (blocExistant) {
-    essaisLiees = Math.max(5, essaisEnregistres());
-    decompte(Math.max(0, blocExistant.jusqua - Date.now()));
-  } else if (reglagesCourants().empreinte) {
-    /* session déjà ouverte dans cet onglet → entrée directe */
-    try {
-      if (sessionStorage.getItem('acces-session') === '1') {
-        deverrouiller('Bon retour !');
-      }
-    } catch (e) {}
-  }
+  /* ---------- session déjà valide → entrée directe ---------- */
+  (function verificationInitiale() {
+    var jeton = lireJeton();
+    if (!jeton) return;
+    dire('Vérification de votre session…');
+    fetch(API + '/admin/session', {
+      headers: { 'X-Admin-Jeton': jeton },
+      cache: 'no-store'
+    })
+      .then(function (r) {
+        if (r.ok) { deverrouiller(''); return; }
+        if (r.status === 401) {
+          oublierJeton();
+          dire('Votre session a expiré — tapez votre mot de passe.');
+          return;
+        }
+        dire('Serveur momentanément indisponible — réessayez dans un instant.', true);
+      })
+      .catch(function () {
+        /* hors ligne : le jeton est encore valide localement */
+        deverrouiller('Hors ligne : session conservée jusqu\'à son expiration.');
+      });
+  })();
 
   /* ---------- verrouiller / déverrouiller ---------- */
   var derniereActivite = Date.now();
@@ -2300,7 +2201,6 @@ window.__demarrerAdmin = function () {
     document.querySelector('main').hidden = false;
     try { sessionStorage.setItem('acces-session', '1'); } catch (e) {}
     derniereActivite = Date.now();
-    idTelech.hidden = !idTelech.dataset.empreinte;
     idMessage.textContent = ' ';
     if (message) dire(message);
     window.scrollTo(0, 0);
@@ -2316,7 +2216,6 @@ window.__demarrerAdmin = function () {
     ecran.hidden = false;
     document.getElementById('retro').hidden = true;
     document.querySelector('main').hidden = true;
-    idTelech.hidden = !idTelech.dataset.empreinte;
     idMdp.value = '';
     dire('Espace verrouillé ✓');
     idMdp.focus();
@@ -2349,27 +2248,40 @@ window.__demarrerAdmin = function () {
       if (!ancien || !nouveau) { window.__annonceAdmin && window.__annonceAdmin('Remplissez les mots de passe demandés.'); return; }
       if (nouveau.length < 10) { window.__annonceAdmin && window.__annonceAdmin('Le nouveau mot de passe doit faire au moins 10 caractères.'); return; }
       if (nouveau !== confirme) { window.__annonceAdmin && window.__annonceAdmin('La confirmation ne correspond pas au nouveau mot de passe.'); return; }
+      if (!lireJeton()) { window.__annonceAdmin && window.__annonceAdmin('Session expirée : reconnectez-vous, puis réessayez.'); return; }
+
       cacValider.disabled = true;
-      cacValider.textContent = 'Changement en cours (~2 s)…';
-      calculerEmpreinte(ancien).then(function (empA) {
-        if (!memeHeure(empA, reglagesCourants().empreinte)) {
+      cacValider.textContent = 'Changement en cours…';
+      fetch(API + '/admin/mot-de-passe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Jeton': lireJeton() },
+        body: JSON.stringify({ ancien: ancien, nouveau: nouveau })
+      })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            return { statut: r.status, donnees: d || {} };
+          });
+        })
+        .then(function (rep) {
           cacValider.disabled = false;
           cacValider.textContent = '🔒 Changer le mot de passe';
-          window.__annonceAdmin && window.__annonceAdmin('Mot de passe actuel incorrect — rien n\'a changé.');
-          cacActuel.value = '';
-          return;
-        }
-        calculerEmpreinte(nouveau).then(function (empN) {
-          var n = reglagesCourants();
-          n.empreinte = empN;
-          enregistrerMiroir(n);
-          telechargerConfig(n.sel, empN, n.iterations);
+          if (rep.statut === 200) {
+            cacActuel.value = ''; cacNouveau.value = ''; cacConfirmer.value = '';
+            window.__annonceAdmin && window.__annonceAdmin('Mot de passe changé ✓ Enregistré sur le serveur — plus rien à télécharger ni à publier.');
+            return;
+          }
+          if (rep.statut === 401) {
+            cacActuel.value = '';
+            window.__annonceAdmin && window.__annonceAdmin('Mot de passe actuel incorrect — rien n\'a changé.');
+            return;
+          }
+          window.__annonceAdmin && window.__annonceAdmin(rep.donnees.erreur || 'Changement impossible (connexion ?).');
+        })
+        .catch(function () {
           cacValider.disabled = false;
           cacValider.textContent = '🔒 Changer le mot de passe';
-          cacActuel.value = ''; cacNouveau.value = ''; cacConfirmer.value = '';
-          window.__annonceAdmin && window.__annonceAdmin('Nouvel accès actif ✓ acces-config.js téléchargé — remplacez-le dans le dossier, puis push.');
+          window.__annonceAdmin && window.__annonceAdmin('Serveur injoignable — vérifiez la connexion.');
         });
-      });
     });
   }
 })();

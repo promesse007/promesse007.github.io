@@ -75,12 +75,12 @@
     }).catch(function () { return null; });
   }
 
-  function chargerAdmin(cle) {
+  function chargerAdmin(jeton) {
     return fetch(API + '/admin/contenu', {
       cache: 'no-store',
-      headers: { 'X-Admin-Cle': cle || '' }
+      headers: { 'X-Admin-Jeton': jeton || '' }
     }).then(function (r) {
-      if (!r.ok) throw new Error(r.status === 401 ? 'Clé d’administration invalide.' : 'Chargement du contenu en ligne impossible.');
+      if (!r.ok) throw new Error(r.status === 401 ? 'Session d’administration expirée.' : 'Chargement du contenu en ligne impossible.');
       return r.json();
     }).then(function (resultat) {
       if (resultat.payload) appliquer(resultat.payload);
@@ -106,12 +106,12 @@
     return Object.keys(ids);
   }
 
-  function enregistrer(payload, cle) {
+  function enregistrer(payload, jeton) {
     var contenu = JSON.parse(JSON.stringify(payload));
     var assets = collecterPhotos(contenu);
     return fetch(API + '/admin/contenu', {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Admin-Cle': cle || '' },
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Jeton': jeton || '' },
       body: JSON.stringify({ payload: contenu, assets: assets })
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (resultat) {
@@ -121,14 +121,14 @@
     });
   }
 
-  function envoyerPhoto(dataUrl, nom, cle) {
+  function envoyerPhoto(dataUrl, nom, jeton) {
     return fetch(dataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
       var formulaire = new FormData();
       formulaire.append('fichier', blob, nom || 'photo.jpg');
       formulaire.append('nom', nom || 'photo.jpg');
       return fetch(API + '/admin/media', {
         method: 'POST',
-        headers: { 'X-Admin-Cle': cle || '' },
+        headers: { 'X-Admin-Jeton': jeton || '' },
         body: formulaire
       });
     }).then(function (r) {

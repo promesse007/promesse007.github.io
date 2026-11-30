@@ -16,6 +16,9 @@ export default defineConfig({
       env: {
         // ∅ DEFINI DANS .env (git-ignoré) : clé que seule l'administration connaît
         ADMIN_SECRET: process.env.ADMIN_SECRET!,
+        // ∅ DEFINI DANS .env : empreinte PBKDF2 du mot de passe, vérifiée
+        //    côté serveur (plus aucune empreinte publiée dans le site)
+        ADMIN_MDP_PBKDF2: process.env.ADMIN_MDP_PBKDF2!,
       },
     },
   },
