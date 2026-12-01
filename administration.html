@@ -11,12 +11,12 @@
 <style>
 /* ================= ADMIN SAKURA ================= */
 :root {
-  --sakura:#F4C7D3; --poudre:#E8B4C2; --profond:#B85C78; --ivoire:#FFF1F5;
-  --creme:#FFFCF8; --blanc:#FFFCF8; --dore:#C8A96B; --dore-clair:#E4CFA8;
-  --beige:#FFF1F5; --beige-foncé:#F8E3EA;
-  --bordeaux:#B85C78; --bordeaux-f:#8A3A56;
-  --encre:#49343D; --texte-doux:#8D747E;
-  --ombre:0 14px 34px rgba(184,92,120,.10); --ombre-forte:0 20px 50px rgba(184,92,120,.16);
+  --sakura:#F7E1E8; --poudre:#EEC7D1; --profond:#8A6B33; --ivoire:#FFF8F9;
+  --creme:#FFFDF8; --blanc:#FFFDF8; --dore:#C9A227; --dore-clair:#E6CE96;
+  --beige:#FBF6EC; --beige-foncé:#F4EBDC;
+  --bordeaux:#8A6B33; --bordeaux-f:#6B511F;
+  --encre:#3B3226; --texte-doux:#877A66;
+  --ombre:0 14px 34px rgba(138,107,51,.10); --ombre-forte:0 20px 50px rgba(138,107,51,.16);
   --titre:'Playfair Display', serif; --manuscrite:'Great Vibes', cursive; --texte:'Inter', sans-serif;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
@@ -26,11 +26,11 @@ body { background:var(--creme); color:var(--encre); font-family:var(--texte); fo
 /* ---------- barre latérale ---------- */
 aside {
   position:fixed; top:0; left:0; bottom:0; width:236px; z-index:40;
-  background:linear-gradient(180deg,#FFF5F8,#FFF1F5);
-  border-right:1px solid rgba(200,169,107,.3);
+  background:linear-gradient(180deg,#FFFDF8,#FBF6EC);
+  border-right:1px solid rgba(201,162,39,.35);
   overflow-y:auto; padding:22px 14px;
 }
-aside .marque { font-family:var(--manuscrite); font-size:1.5rem; color:var(--profond); text-align:center; margin-bottom:4px; }
+aside .marque { font-family:var(--manuscrite); font-size:1.5rem; color:var(--bordeaux); text-align:center; margin-bottom:4px; }
 aside .sous { text-align:center; font-size:.62rem; letter-spacing:.24em; text-transform:uppercase; color:var(--texte-doux); margin-bottom:22px; }
 aside nav ul { list-style:none; display:flex; flex-direction:column; gap:5px; }
 aside nav button {
@@ -40,8 +40,8 @@ aside nav button {
   font-family:var(--texte); font-size:.88rem; color:var(--texte-doux); text-align:left;
   transition:background .2s ease,color .2s ease;
 }
-aside nav button:hover { background:rgba(244,199,211,.4); color:var(--profond); }
-aside nav button.actif { background:linear-gradient(135deg,var(--profond),var(--bordeaux-f)); color:#fff; }
+aside nav button:hover { background:rgba(201,162,39,.16); color:var(--bordeaux); }
+aside nav button.actif { background:linear-gradient(135deg,var(--dore),var(--bordeaux-f)); color:#fff; }
 .bloc-retour { margin-top:20px; text-align:center; }
 .bloc-retour a {
   display:inline-block; padding:9px 16px; border-radius:40px;
@@ -137,10 +137,10 @@ label.couleur-label {
 }
 #annonce.visible { opacity:1; }
 .petal-admin { position:fixed; top:-12vh; width:9px; height:7px; border-radius:60% 0 60% 0; background:radial-gradient(circle at 32% 32%, var(--sakura), var(--poudre)); opacity:.5; pointer-events:none; z-index:1; animation:tombe-admin linear infinite; }
-.petal-admin.rouge { background:radial-gradient(circle at 32% 32%,#F28CA4,#C83E62); }
+.petal-admin.rouge { background:radial-gradient(circle at 32% 32%,#EBC98A,#D9A55B); }
 .petal-admin.fleur { display:grid; place-items:center; border-radius:0; background:none!important; color:#E8A0B5; font-size:1.3rem; line-height:1; }
 .petal-admin.fleur::before { content:attr(data-fleur); }
-.petal-admin.fleur.rouge { color:#C83E62; }
+.petal-admin.fleur.rouge { color:#C9A227; }
 @keyframes tombe-admin { 0%{transform:translateY(-10vh) rotate(0);} 100%{transform:translateY(112vh) translateX(10vw) rotate(420deg);} }
 
 .honnete {
@@ -203,7 +203,7 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
 #ecran-acces {
   position:fixed; inset:0; z-index:1000;
   display:flex; align-items:center; justify-content:center;
-  background:linear-gradient(160deg,#FFF5F8 0%,#FFF1F5 45%,#F8E3EA 100%);
+  background:linear-gradient(160deg,#FFFDF8 0%,#FBF6EC 45%,#F7EFE0 100%);
   padding:24px; overflow:auto;
 }
 .acces-boite {
@@ -1717,7 +1717,7 @@ window.__demarrerAdmin = function () {
   });
 
   /* ========== COULEURS (aperçu en direct) ========== */
-  var DEFAUTS = { principale: '#B85C78', accent: '#C8A96B', fond: '#FFFCF8', surface: '#FFF1F5', texte: '#49343D', doux: '#8D747E' };
+  var DEFAUTS = { principale: '#8A6B33', accent: '#C9A227', fond: '#FFFDF8', surface: '#FBF6EC', texte: '#3B3226', doux: '#877A66' };
   var cVars = {};
 
   function hexValide(v) { return /^#[0-9a-f]{6}$/i.test(v || ''); }
@@ -1795,6 +1795,7 @@ window.__demarrerAdmin = function () {
   });
 
   var PALETTES = {
+    'Blanc & or premium':     { principale: '#8A6B33', accent: '#C9A227', fond: '#FFFDF8', surface: '#FBF6EC', texte: '#3B3226', doux: '#877A66' },
     'Sakura & or doux':      { principale: '#B85C78', accent: '#C8A96B', fond: '#FFFCF8', surface: '#FFF1F5', texte: '#49343D', doux: '#8D747E' },
     'Rose & champagne':      { principale: '#B85C78', accent: '#C8A96B', fond: '#FFF6EC', surface: '#E8D7C3', texte: '#49343D', doux: '#8D747E' },
     'Ivoire & or doux':      { principale: '#A98B50', accent: '#C8A96B', fond: '#FFFCF8', surface: '#F6EFE4', texte: '#493B33', doux: '#8C7F70' },

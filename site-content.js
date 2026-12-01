@@ -19,12 +19,29 @@
       var t = payload.theme;
       if (typeof t.principale === 'string' && t.principale &&
           typeof t.accent === 'string' && t.accent) {
+        /* « Blanc & or premium » publiée : on active l'harmonie nommée
+           (bouton actif + fleurs roses/dorées comprises), sinon mode perso. */
+        var PALETTE_PREMIUM = {
+          principale: '#8A6B33', accent: '#C9A227', fond: '#FFFDF8',
+          surface: '#FBF6EC', texte: '#3B3226', doux: '#877A66'
+        };
+        var egal = function (a, b) {
+          return typeof a === 'string' && a.toUpperCase() === b;
+        };
+        var premium = ['principale', 'accent', 'fond', 'surface', 'texte', 'doux']
+          .every(function (k) { return egal(t[k], PALETTE_PREMIUM[k]); });
         try {
-          localStorage.setItem('theme-couleur', 'perso');
-          localStorage.setItem('theme-perso', JSON.stringify({ p: t.principale, a: t.accent }));
-          localStorage.setItem('theme-etendu', JSON.stringify({
-            fond: t.fond || '', surface: t.surface || '', texte: t.texte || '', doux: t.doux || ''
-          }));
+          if (premium) {
+            localStorage.setItem('theme-couleur', 'premium');
+            localStorage.removeItem('theme-perso');
+            localStorage.removeItem('theme-etendu');
+          } else {
+            localStorage.setItem('theme-couleur', 'perso');
+            localStorage.setItem('theme-perso', JSON.stringify({ p: t.principale, a: t.accent }));
+            localStorage.setItem('theme-etendu', JSON.stringify({
+              fond: t.fond || '', surface: t.surface || '', texte: t.texte || '', doux: t.doux || ''
+            }));
+          }
         } catch (e) {}
 
         /* Le lecteur du livre utilise ses propres variables CSS : lui

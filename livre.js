@@ -245,7 +245,7 @@
         rep.textContent = 'Merci pour ces mots. Ils sont bien arrivés aux mariés et seront partagés après leur accord.';
         f.reset();
       }).catch(function (err) {
-        rep.style.color = '#8A3A56';
+        rep.style.color = '#A33B27';
         rep.textContent = err.message || 'Pas de connexion — réessayez plus tard.';
       }).then(function () {
         bouton.disabled = false;

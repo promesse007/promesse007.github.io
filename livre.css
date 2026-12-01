@@ -4,15 +4,16 @@
    cadres dorés fins, zéro déformation des photos.
    ========================================================== */
 :root {
-  --bordeaux:   #6B1F2A;
-  --bordeaux-f: #4A121C;
-  --dore:       #C8A227;
-  --dore-clair: #E6C877;
-  --ivoire:     #FFF5F2;   /* page */
-  --blanc:      #FFFDFA;
-  --encre:      #2E2226;
-  --doux:       #7A6468;
-  --ombre-page: 0 24px 60px rgba(30, 10, 14, .35);
+  --bordeaux:   #8A6B33;
+  --bordeaux-f: #6B511F;
+  --dore:       #C9A227;
+  --dore-clair: #E6CE96;
+  --dore-texte: #A8862B;   /* or profond : lisible sur l'ivoire */
+  --ivoire:     #FFFDF8;   /* page */
+  --blanc:      #FFFDF8;
+  --encre:      #3B3226;
+  --doux:       #877A66;
+  --ombre-page: 0 24px 60px rgba(107, 81, 31, .22);
   --titre:      'Playfair Display', Georgia, serif;
   --manuscrite: 'Great Vibes', cursive;
   --texte:      'Inter', 'Lato', 'Segoe UI', sans-serif;
@@ -25,30 +26,30 @@ body {
   font-family: var(--texte);
   color: var(--encre);
   background:
-    radial-gradient(circle at 12% 8%, rgba(200, 162, 39, .14), transparent 42%),
-    radial-gradient(circle at 88% 92%, rgba(200, 162, 39, .10), transparent 40%),
-    linear-gradient(160deg, var(--bordeaux-f) 0%, var(--bordeaux) 58%, #57161f 100%);
+    radial-gradient(circle at 12% 8%, rgba(201, 162, 39, .12), transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(245, 207, 218, .30), transparent 40%),
+    linear-gradient(160deg, #FFFDF8 0%, #FBF6EC 58%, #F7EFE0 100%);
   display: flex; flex-direction: column; align-items: center;
   padding: max(18px, env(safe-area-inset-top)) 14px max(34px, env(safe-area-inset-bottom));
 }
 
 /* ---------- en-tête du lecteur ---------- */
-.entete-livre { width: 100%; text-align: center; color: #FFF3E6; margin-bottom: 14px; position: relative; z-index: 3; }
+.entete-livre { width: 100%; text-align: center; color: var(--bordeaux); margin-bottom: 14px; position: relative; z-index: 3; }
 .entete-livre .retien {
   display: inline-flex; gap: 12px; align-items: center;
   margin-top: 10px;
 }
 .entete-livre a.lien-retour {
-  color: var(--dore-clair); text-decoration: none;
+  color: var(--bordeaux); text-decoration: none;
   font-size: .8rem; letter-spacing: .18em; text-transform: uppercase;
-  border: 1px solid rgba(230, 200, 119, .5);
+  border: 1px solid rgba(201, 162, 39, .5);
   border-radius: 40px; padding: 8px 18px;
   min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
   transition: background .25s ease, color .25s ease;
 }
 .entete-livre a.lien-retour:hover { background: var(--dore); color: #fff; }
-.entete-livre .marque { font-family: var(--manuscrite); font-size: 1.9rem; color: #fff; }
-.entete-livre .flux { font-size: .72rem; letter-spacing: .32em; text-transform: uppercase; color: var(--dore-clair); margin-top: 2px; }
+.entete-livre .marque { font-family: var(--manuscrite); font-size: 1.9rem; color: var(--dore-texte); }
+.entete-livre .flux { font-size: .72rem; letter-spacing: .32em; text-transform: uppercase; color: var(--bordeaux); margin-top: 2px; }
 
 /* ---------- scène du livre ---------- */
 .livre-lecteur {
@@ -81,25 +82,25 @@ body {
   font-size: .68rem; letter-spacing: .2em; color: var(--doux);
 }
 
-/* couverture */
+/* couverture : crème & or, comme l'invitation */
 .page-couverture {
   background:
-    radial-gradient(circle at 50% 30%, rgba(200, 162, 39, .22), transparent 55%),
-    linear-gradient(165deg, var(--bordeaux-f), var(--bordeaux) 70%, #57161f);
-  color: #FFF3E6;
+    radial-gradient(circle at 50% 30%, rgba(201, 162, 39, .18), transparent 55%),
+    linear-gradient(165deg, #FFFDF8, #FBF6EC 70%, #F3E7D2);
+  color: var(--bordeaux);
   justify-content: center; align-items: center;
   gap: 6px;
 }
-.page-couverture::after { border-color: rgba(230, 200, 119, .65); }
-.page-couverture .ornement { font-size: 1.2rem; color: var(--dore-clair); letter-spacing: .5em; }
-.page-couverture .sur-titre { font-size: .66rem; letter-spacing: .34em; text-transform: uppercase; color: var(--dore-clair); }
+.page-couverture::after { border-color: rgba(201, 162, 39, .65); }
+.page-couverture .ornement { font-size: 1.2rem; color: var(--dore); letter-spacing: .5em; }
+.page-couverture .sur-titre { font-size: .66rem; letter-spacing: .34em; text-transform: uppercase; color: var(--bordeaux); }
 .page-couverture h2 {
   font-family: var(--manuscrite); font-weight: 400;
   font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.15;
-  color: #fff; margin: 10px 0;
+  color: var(--dore-texte); margin: 10px 0;
 }
-.page-couverture .sous-ligne { font-family: var(--titre); font-style: italic; font-size: .95rem; color: #FFE9C8; }
-.page-couverture .fin-couv { font-size: .68rem; letter-spacing: .24em; text-transform: uppercase; color: var(--dore-clair); margin-top: 14px; }
+.page-couverture .sous-ligne { font-family: var(--titre); font-style: italic; font-size: .95rem; color: var(--encre); }
+.page-couverture .fin-couv { font-size: .68rem; letter-spacing: .24em; text-transform: uppercase; color: var(--bordeaux); margin-top: 14px; }
 
 /* sommaire */
 .page-sommaire h3, .page-texte h3 {
@@ -217,7 +218,7 @@ body {
 }
 .page-livredor input:focus, .page-livredor textarea:focus {
   outline: none; border-color: var(--bordeaux);
-  box-shadow: 0 0 0 3px rgba(107, 31, 42, .12);
+  box-shadow: 0 0 0 3px rgba(138, 107, 51, .14);
 }
 .page-livredor textarea { min-height: 96px; resize: vertical; }
 .page-livredor button {
@@ -241,11 +242,11 @@ body {
   color: #FFF3E6;
 }
 .page-credit::after { border-color: rgba(230, 200, 119, .55); }
-.page-credit .orneme { font-size: 1.1rem; color: var(--dore-clair); letter-spacing: .5em; }
+.page-credit .orneme { font-size: 1.1rem; color: #FFF3E6; letter-spacing: .5em; }
 .page-credit p.credit {
   font-family: var(--titre); font-size: 1.05rem; color: #fff;
 }
-.page-credit .gratitude { font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: var(--dore-clair); }
+.page-credit .gratitude { font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: #FFF3E6; }
 
 /* ---------- barre de navigation ---------- */
 .barre-navigation {
@@ -256,14 +257,14 @@ body {
 }
 .barre-navigation button {
   border: 1px solid var(--dore); background: rgba(255, 253, 250, .94);
-  color: #FFF3E6; color: var(--bordeaux);
+  color: var(--bordeaux);
   border-radius: 40px; padding: 10px 20px; min-height: 44px;
   font-family: var(--texte); font-size: .8rem; letter-spacing: .08em;
   cursor: pointer; transition: transform .25s ease, background .25s ease, color .25s ease;
 }
 .barre-navigation button:hover { background: var(--dore); color: #fff; transform: translateY(-2px); }
 .barre-navigation .indicateur {
-  color: #FFE9C8; font-size: .74rem; letter-spacing: .14em; min-width: 84px; text-align: center;
+  color: var(--bordeaux); font-size: .74rem; letter-spacing: .14em; min-width: 84px; text-align: center;
 }
 
 /* ---------- lecteur musique + zoom ---------- */
@@ -314,12 +315,12 @@ body {
 .chargeur-livre {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  color: #FFE9C8; font-size: .9rem; letter-spacing: .18em;
+  color: var(--bordeaux); font-size: .9rem; letter-spacing: .18em;
   z-index: 1;
 }
 
 /* ---------- chute douce des pétales ---------- */
-.petal-livre { position: fixed; top: -10vh; border-radius: 60% 0 60% 0; background: radial-gradient(circle at 32% 32%, #F4C7D3, #E8B4C2); opacity: .35; pointer-events: none; z-index: 1; animation: chute-livre linear infinite; }
+.petal-livre { position: fixed; top: -10vh; border-radius: 60% 0 60% 0; background: radial-gradient(circle at 32% 32%, #F5CFDA, #EEC7D1); opacity: .35; pointer-events: none; z-index: 1; animation: chute-livre linear infinite; }
 @keyframes chute-livre { to { transform: translateY(115vh) translateX(12vw) rotate(460deg); } }
 
 /* ---------- dégradation honnête (CDN indisponible) ---------- */

@@ -1270,6 +1270,18 @@
      Des palettes sobres et professionnelles uniquement.
      Le choix est conservé sur l'appareil (localStorage). */
   var THEMES = {
+    /* Blanc ivoire, filets dorés, fleurs roses et dorées — l'invitation premium */
+    premium: { vars: {
+      '--bordeaux': '#8A6B33', '--bordeaux-f': '#6B511F',
+      '--dore': '#C9A227', '--dore-clair': '#E6CE96',
+      '--creme': '#FFFDF8', '--beige': '#FBF6EC', '--beige-foncé': '#F4EBDC',
+      '--encre': '#3B3226', '--texte-doux': '#877A66',
+      '--rose-sakura': '#F7E1E8', '--rose-poudre': '#EEC7D1',
+      '--rose-profond': '#C97E95', '--rose-ivoire': '#FFF8F9',
+      '--ivoire': '#FFFDF8', '--champagne': '#F3E7D2', '--or-doux': '#C9A227',
+      '--fleur-rose': '#F5CFDA', '--fleur-rouge': '#D9A55B',
+      '--ombre': '0 14px 34px rgba(138, 107, 51, .10)',
+      '--ombre-forte': '0 20px 50px rgba(138, 107, 51, .16)' } },
     sakura: { vars: {
       '--bordeaux': '#B85C78', '--bordeaux-f': '#8A3A56',
       '--dore': '#C8A96B', '--dore-clair': '#E4CFA8',
@@ -1457,7 +1469,7 @@
         var ok = appliquerPersonalise(inpP.value, inpA.value);
         if (!ok) floater('Choix impossible : ces teintes ne sont pas reconnues. Prenez plutôt une couleur franche.');
       });
-      $('#couleur-reset').addEventListener('click', function () { appliquerTheme('sakura'); });
+      $('#couleur-reset').addEventListener('click', function () { appliquerTheme('premium'); });
     }
 
     var sauve = null;
@@ -1484,7 +1496,7 @@
         }
       } catch (e) {}
     }
-    appliquerTheme(THEMES[sauve] ? sauve : 'sakura');
+    appliquerTheme(THEMES[sauve] ? sauve : 'premium');
   }
 
   function initBoutonHaut() {

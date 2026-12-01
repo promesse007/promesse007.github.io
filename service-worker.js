@@ -1,11 +1,11 @@
 /* Cache léger du cœur de l'application. Les photos et vidéos restent en ligne. */
 'use strict';
 
-var CACHE_NAME = 'album-josiane-armand-v11';
+var CACHE_NAME = 'album-josiane-armand-v12';
 var APP_FILES = [
   './',
   './index.html',
-  './style.css?v=floral-palettes-20261030',
+  './style.css?v=premium-blanc-or-20261201',
   './galerie.js',
   './site-content.js',
   './intelligence.js',
