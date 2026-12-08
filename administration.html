@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Great+Vibes&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
 /* ================= ADMIN SAKURA ================= */
 :root {
@@ -15,9 +15,9 @@
   --creme:#FFFDF8; --blanc:#FFFDF8; --dore:#C9A227; --dore-clair:#E6CE96;
   --beige:#FBF6EC; --beige-foncé:#F4EBDC;
   --bordeaux:#8A6B33; --bordeaux-f:#6B511F;
-  --encre:#3B3226; --texte-doux:#877A66;
+  --encre:#3B3226; --texte-doux:#756955;
   --ombre:0 14px 34px rgba(138,107,51,.10); --ombre-forte:0 20px 50px rgba(138,107,51,.16);
-  --titre:'Playfair Display', serif; --manuscrite:'Great Vibes', cursive; --texte:'Inter', sans-serif;
+  --titre:'Playfair Display', serif; --manuscrite:'Playfair Display', serif; --texte:'Inter', sans-serif;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body { background:var(--creme); color:var(--encre); font-family:var(--texte); font-size:15px; line-height:1.55; }
@@ -1717,7 +1717,7 @@ window.__demarrerAdmin = function () {
   });
 
   /* ========== COULEURS (aperçu en direct) ========== */
-  var DEFAUTS = { principale: '#8A6B33', accent: '#C9A227', fond: '#FFFDF8', surface: '#FBF6EC', texte: '#3B3226', doux: '#877A66' };
+  var DEFAUTS = { principale: '#8A6B33', accent: '#C9A227', fond: '#FFFDF8', surface: '#FBF6EC', texte: '#3B3226', doux: '#756955' };
   var cVars = {};
 
   function hexValide(v) { return /^#[0-9a-f]{6}$/i.test(v || ''); }
@@ -1795,7 +1795,7 @@ window.__demarrerAdmin = function () {
   });
 
   var PALETTES = {
-    'Blanc & or premium':     { principale: '#8A6B33', accent: '#C9A227', fond: '#FFFDF8', surface: '#FBF6EC', texte: '#3B3226', doux: '#877A66' },
+    'Blanc & or premium':     { principale: '#8A6B33', accent: '#C9A227', fond: '#FFFDF8', surface: '#FBF6EC', texte: '#3B3226', doux: '#756955' },
     'Sakura & or doux':      { principale: '#B85C78', accent: '#C8A96B', fond: '#FFFCF8', surface: '#FFF1F5', texte: '#49343D', doux: '#8D747E' },
     'Rose & champagne':      { principale: '#B85C78', accent: '#C8A96B', fond: '#FFF6EC', surface: '#E8D7C3', texte: '#49343D', doux: '#8D747E' },
     'Ivoire & or doux':      { principale: '#A98B50', accent: '#C8A96B', fond: '#FFFCF8', surface: '#F6EFE4', texte: '#493B33', doux: '#8C7F70' },

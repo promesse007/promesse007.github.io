@@ -279,6 +279,29 @@
   var liens = $$('#navigation a');
   var sections = liens.map(function (a) { return $(a.getAttribute('href')); });
 
+  /* ---------- Menu burger (petit écran) ---------- */
+  var navEl = $('#navigation');
+  var burger = $('#menu-burger');
+  if (navEl && burger) {
+    var fermerMenu = function () {
+      navEl.classList.remove('ouvert');
+      burger.setAttribute('aria-expanded', 'false');
+      burger.setAttribute('aria-label', 'Ouvrir le menu');
+    };
+    burger.addEventListener('click', function () {
+      var ouvert = navEl.classList.toggle('ouvert');
+      burger.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+      burger.setAttribute('aria-label', ouvert ? 'Fermer le menu' : 'Ouvrir le menu');
+    });
+    liens.forEach(function (a) { a.addEventListener('click', fermerMenu); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') fermerMenu();
+    });
+    document.addEventListener('click', function (e) {
+      if (!navEl.contains(e.target)) fermerMenu();
+    }, true);
+  }
+
   window.addEventListener('scroll', function () {
     var h = document.documentElement;
     var total = h.scrollHeight - h.clientHeight;
@@ -376,7 +399,7 @@
     icone.textContent = '📷';
     var txt = document.createElement('span');
     txt.style.fontSize = '.78rem';
-    txt.style.color = '#8A7566';
+    txt.style.color = '#756955';
     txt.style.marginTop = '8px';
     txt.innerHTML = chemin
       ? 'Photo introuvable<br><code>' + chemin + '</code>'
@@ -819,9 +842,11 @@
       titre.className = 'titre-famille';
       titre.textContent = bloc.titre;
 
+      var trouvees = galerie.liste.filter(function (p) { return p.cat === bloc.categorie; });
+
       var note = document.createElement('p');
       note.className = 'note-famille';
-      note.textContent = bloc.texte + ' Les photos de ce groupe seront ajoutées automatiquement ici dès qu\'elles seront enregistrées dans la catégorie « ' + nomCategorie(bloc.categorie) + ' ».';
+      note.textContent = bloc.texte;
 
       section.appendChild(titre);
       section.appendChild(note);
@@ -835,7 +860,6 @@
         if (idx > -1) ouvrirVisionneuse(idx, true);
       });
 
-      var trouvees = galerie.liste.filter(function (p) { return p.cat === bloc.categorie; });
       if (trouvees.length) {
         trouvees.forEach(function (p) {
           var b = document.createElement('button');
@@ -857,8 +881,8 @@
         var vide = document.createElement('div');
         vide.className = 'galerie-vide';
         vide.style.columnSpan = 'all';
-        vide.innerHTML = '<div class="grand">👨‍👩‍👧‍👦</div><p>Les photos de ce groupe apparaîtront ici.</p>' +
-          '<p style="margin-top:10px">Merci pour votre patience — le carnet se complète au fil des souvenirs.</p>';
+        vide.innerHTML = '<div class="grand">👨‍👩‍👧‍👦</div>' +
+          '<p>Les photos de ce groupe apparaîtront ici au fil des souvenirs.</p>';
         grille.appendChild(vide);
       }
       section.appendChild(grille);
@@ -1080,7 +1104,7 @@
     ctx.fillStyle = 'rgba(251,245,236,.96)';
     ctx.textAlign = 'center';
     var taille = Math.round(h * 0.11);
-    ctx.font = taille + 'px "Great Vibes", "Playfair Display", serif';
+    ctx.font = taille + 'px "Playfair Display", Georgia, serif';
     lignes.forEach(function (ligne, i) {
       ctx.fillText(ligne, w / 2, h * (petitDessus ? 0.34 : 0.40) + i * taille * 1.18);
     });
@@ -1275,7 +1299,7 @@
       '--bordeaux': '#8A6B33', '--bordeaux-f': '#6B511F',
       '--dore': '#C9A227', '--dore-clair': '#E6CE96',
       '--creme': '#FFFDF8', '--beige': '#FBF6EC', '--beige-foncé': '#F4EBDC',
-      '--encre': '#3B3226', '--texte-doux': '#877A66',
+      '--encre': '#3B3226', '--texte-doux': '#756955',
       '--rose-sakura': '#F7E1E8', '--rose-poudre': '#EEC7D1',
       '--rose-profond': '#C97E95', '--rose-ivoire': '#FFF8F9',
       '--ivoire': '#FFFDF8', '--champagne': '#F3E7D2', '--or-doux': '#C9A227',
@@ -1380,6 +1404,7 @@
       document.documentElement.style.setProperty(k, t.vars[k]);
     });
     document.documentElement.setAttribute('data-theme', cle);
+    garantirTextesAA();
     try { localStorage.setItem('theme-couleur', cle); } catch (e) {}
     var boutons = document.querySelectorAll('.reglage-theme');
     for (var i = 0; i < boutons.length; i++) {
@@ -1415,6 +1440,51 @@
     var f = function (v) { return Math.max(0, Math.round(v * (1 - facteur))); };
     return { r: f(c.r), g: f(c.g), b: f(c.b) };
   }
+
+  /* ---------- Garde-fou de contraste (WCAG AA) ----------
+     Une couleur de texte trop claire sur le fond est automatiquement
+     assombrie (ou éclaircie) jusqu'à 4,5:1 : aucune palette mémorisée
+     ne peut rendre un texte illisible. */
+  function versRgb(val) {
+    var h = hexVersRgb(val);
+    if (h) return h;
+    var m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec((val || '').trim());
+    return m ? { r: +m[1], g: +m[2], b: +m[3] } : null;
+  }
+  function lumRgb(c) {
+    var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  }
+  function corrigerContraste(couleur, fond) {
+    var fg = versRgb(couleur), bg = versRgb(fond);
+    if (!fg || !bg) return couleur;
+    var ratio = function (a, b) {
+      var l1 = lumRgb(a), l2 = lumRgb(b);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    var c = { r: fg.r, g: fg.g, b: fg.b };
+    var sombre = lumRgb(c) < lumRgb(bg); /* texte plus sombre : on assombrit encore */
+    for (var i = 0; i < 40 && ratio(c, bg) < 4.5; i++) {
+      var p = sombre ? 0.93 : 1.07;
+      c = {
+        r: Math.max(0, Math.min(255, Math.round(c.r * p))),
+        g: Math.max(0, Math.min(255, Math.round(c.g * p))),
+        b: Math.max(0, Math.min(255, Math.round(c.b * p)))
+      };
+      if (!sombre && c.r === 255 && c.g === 255 && c.b === 255) break;
+      if (sombre && c.r === 0 && c.g === 0 && c.b === 0) break;
+    }
+    return 'rgb(' + c.r + ',' + c.g + ',' + c.b + ')';
+  }
+  function garantirTextesAA() {
+    var rs = document.documentElement.style;
+    var fond = (rs.getPropertyValue('--beige') || rs.getPropertyValue('--creme') || '#FBF6EC').trim();
+    var doux = (rs.getPropertyValue('--texte-doux') || '').trim() || '#756955';
+    var encre = (rs.getPropertyValue('--encre') || '').trim() || '#3B3226';
+    rs.setProperty('--texte-doux', corrigerContraste(doux, fond));
+    rs.setProperty('--encre', corrigerContraste(encre, fond));
+  }
+  window.garantirTextesAA = garantirTextesAA;
 
   function appliquerPersonalise(principale, accent) {
     if (!hexVersRgb(principale) || !hexVersRgb(accent)) return false;
@@ -1490,6 +1560,7 @@
               }
               if (ext.texte) r.setProperty('--encre', ext.texte);
               if (ext.doux)  r.setProperty('--texte-doux', ext.doux);
+              garantirTextesAA();
             }
           } catch (e2) {}
           return;

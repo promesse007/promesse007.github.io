@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/app-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Inter:wght@300;400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=premium-blanc-or-20261201">
 </head>
 <body>
@@ -27,11 +27,11 @@
 <div id="ouverture">
   <div class="ornement">&#10047;</div>
   <p class="accroche">Amour &nbsp;&#9829;&nbsp; Engagement &nbsp;&#9829;&nbsp; Fidélité &nbsp;&#9829;&nbsp; Pour la vie</p>
-  <h2 class="noms">
+  <p class="noms">
     Bosseno Josiane
     <span class="et">&amp;</span>
     Olakiba Armand
-  </h2>
+  </p>
   <p class="date-lieu">10 &amp; 12 DÉCEMBRE 2026 &nbsp;&bull;&nbsp; BRAZZAVILLE (KINTÉLÉ &amp; TALANGAÏ) &nbsp;&bull;&nbsp; CONGO</p>
   <button id="bouton-ouvrir" type="button">Découvrir nos souvenirs</button>
 </div>
@@ -44,7 +44,11 @@
      NAVIGATION
      ========================================================== -->
 <nav id="navigation" aria-label="Navigation principale">
-  <ul>
+  <button id="menu-burger" class="burger" type="button" aria-expanded="false" aria-controls="menu-liens" aria-label="Ouvrir le menu">
+    <span class="burger-barres" aria-hidden="true"><span></span><span></span><span></span></span>
+    <span class="burger-texte">Menu</span>
+  </button>
+  <ul id="menu-liens">
     <li><a href="#accueil">Accueil</a></li>
     <li><a href="#histoire">Notre histoire</a></li>
     <li><a href="#portraits">Les mariés</a></li>
@@ -145,7 +149,7 @@
   <section id="histoire" class="zone">
     <div class="contour">
       <div class="centre">
-        <p class="surtitre">Les souvenirs de notre union</p>
+        <p class="surtitre">De nos premiers pas à aujourd'hui</p>
         <h2 class="titre">Notre histoire</h2>
         <p class="sous-titre">Des premiers préparatifs aux instants partagés, chaque page garde la lumière d’un souvenir.</p>
         <div class="separateur">&#9829;</div>
@@ -244,9 +248,9 @@
   <section id="instants-souvenirs" class="zone">
     <div class="contour">
       <div class="centre">
-        <p class="surtitre">Des instants à revivre et à partager</p>
-        <h2 class="titre">Nos souvenirs en images</h2>
-        <p class="sous-titre">Retrouvez les photos, revivez les beaux moments en vidéo et partagez vos souvenirs avec nous.</p>
+        <p class="surtitre">À revivre ensemble</p>
+        <h2 class="titre">Vidéos &amp; partage</h2>
+        <p class="sous-titre">Lancez le film des souvenirs, retrouvez la galerie, puis confiez-nous vos propres images.</p>
         <div class="separateur">&#9829;</div>
       </div>
       <div class="instants-cartes">
@@ -363,8 +367,16 @@
 <footer class="pied">
   <p class="noms-pied">Bosseno Josiane &amp; Olakiba Armand</p>
   <p class="ligne">10 &amp; 12 décembre 2026 &nbsp;&bull;&nbsp; Kintélé &amp; Talangaï, Brazzaville &nbsp;&bull;&nbsp; Congo</p>
+  <nav class="pied-liens" aria-label="Liens de pied de page">
+    <a href="#histoire">Notre histoire</a>
+    <a href="#galerie">Galerie</a>
+    <a href="livre.html">Le livre des souvenirs</a>
+    <a href="#livre-or">Livre d'or</a>
+    <a href="#souvenirs">Déposer un souvenir</a>
+  </nav>
   <div class="separateur">&#10047;</div>
   <p class="mention">Album souvenirs — fait avec amour pour ceux qui étaient à nos côtés.</p>
+  <p class="mention credit">Josiane &amp; Armand &nbsp;&bull;&nbsp; Brazzaville, Congo &nbsp;&bull;&nbsp; décembre 2026</p>
 </footer>
 
 <!-- ==========================================================

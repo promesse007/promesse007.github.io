@@ -12,14 +12,17 @@
   --ivoire:     #FFFDF8;   /* page */
   --blanc:      #FFFDF8;
   --encre:      #3B3226;
-  --doux:       #877A66;
+  --doux:       #756955;
   --ombre-page: 0 24px 60px rgba(107, 81, 31, .22);
   --titre:      'Playfair Display', Georgia, serif;
-  --manuscrite: 'Great Vibes', cursive;
-  --texte:      'Inter', 'Lato', 'Segoe UI', sans-serif;
+  --manuscrite: 'Playfair Display', Georgia, serif;
+  --texte:      'Inter', 'Segoe UI', sans-serif;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 [hidden] { display: none !important; }
+
+/* les champs et boutons héritent de la police du livre */
+button, input, select, textarea { font-family: inherit; }
 
 body {
   min-height: 100vh;
@@ -27,7 +30,7 @@ body {
   color: var(--encre);
   background:
     radial-gradient(circle at 12% 8%, rgba(201, 162, 39, .12), transparent 42%),
-    radial-gradient(circle at 88% 92%, rgba(245, 207, 218, .30), transparent 40%),
+    radial-gradient(circle at 88% 92%, rgba(201, 162, 39, .14), transparent 40%),
     linear-gradient(160deg, #FFFDF8 0%, #FBF6EC 58%, #F7EFE0 100%);
   display: flex; flex-direction: column; align-items: center;
   padding: max(18px, env(safe-area-inset-top)) 14px max(34px, env(safe-area-inset-bottom));
@@ -49,7 +52,7 @@ body {
 }
 .entete-livre a.lien-retour:hover { background: var(--dore); color: #fff; }
 .entete-livre .marque { font-family: var(--manuscrite); font-size: 1.9rem; color: var(--dore-texte); }
-.entete-livre .flux { font-size: .72rem; letter-spacing: .32em; text-transform: uppercase; color: var(--bordeaux); margin-top: 2px; }
+.entete-livre .flux { font-size: .78rem; letter-spacing: .32em; text-transform: uppercase; color: var(--bordeaux); margin-top: 2px; }
 
 /* ---------- scène du livre ---------- */
 .livre-lecteur {
@@ -79,7 +82,7 @@ body {
 /* numéros de page */
 .numero-page {
   position: absolute; bottom: 16px; left: 0; right: 0;
-  font-size: .68rem; letter-spacing: .2em; color: var(--doux);
+  font-size: .78rem; letter-spacing: .2em; color: var(--doux);
 }
 
 /* couverture : crème & or, comme l'invitation */
@@ -93,14 +96,14 @@ body {
 }
 .page-couverture::after { border-color: rgba(201, 162, 39, .65); }
 .page-couverture .ornement { font-size: 1.2rem; color: var(--dore); letter-spacing: .5em; }
-.page-couverture .sur-titre { font-size: .66rem; letter-spacing: .34em; text-transform: uppercase; color: var(--bordeaux); }
+.page-couverture .sur-titre { font-size: .78rem; letter-spacing: .34em; text-transform: uppercase; color: var(--bordeaux); }
 .page-couverture h2 {
   font-family: var(--manuscrite); font-weight: 400;
   font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.15;
   color: var(--dore-texte); margin: 10px 0;
 }
 .page-couverture .sous-ligne { font-family: var(--titre); font-style: italic; font-size: .95rem; color: var(--encre); }
-.page-couverture .fin-couv { font-size: .68rem; letter-spacing: .24em; text-transform: uppercase; color: var(--bordeaux); margin-top: 14px; }
+.page-couverture .fin-couv { font-size: .78rem; letter-spacing: .24em; text-transform: uppercase; color: var(--bordeaux); margin-top: 14px; }
 
 /* sommaire */
 .page-sommaire h3, .page-texte h3 {
@@ -168,7 +171,7 @@ body {
 }
 .page-photo .consigne-zoom {
   position: absolute; bottom: 16px; right: 20px;
-  font-size: .62rem; letter-spacing: .12em; color: var(--doux); opacity: .75;
+  font-size: .78rem; letter-spacing: .12em; color: var(--doux);
 }
 
 /* photo pleine page (ouverture chapitre I et 36) */
@@ -209,7 +212,7 @@ body {
 /* livre d'or du livre */
 .page-livredor { justify-content: center; }
 .page-livredor form { display: flex; flex-direction: column; gap: 10px; text-align: left; flex: 1; justify-content: center; }
-.page-livredor label { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
+.page-livredor label { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--doux); }
 .page-livredor input, .page-livredor textarea {
   border: 1px solid rgba(200, 162, 39, .5); border-radius: 10px;
   padding: 10px 12px; font-family: var(--texte); font-size: .86rem;
@@ -246,7 +249,7 @@ body {
 .page-credit p.credit {
   font-family: var(--titre); font-size: 1.05rem; color: #fff;
 }
-.page-credit .gratitude { font-size: .74rem; letter-spacing: .2em; text-transform: uppercase; color: #FFF3E6; }
+.page-credit .gratitude { font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; color: #FFF3E6; }
 
 /* ---------- barre de navigation ---------- */
 .barre-navigation {
@@ -264,7 +267,7 @@ body {
 }
 .barre-navigation button:hover { background: var(--dore); color: #fff; transform: translateY(-2px); }
 .barre-navigation .indicateur {
-  color: var(--bordeaux); font-size: .74rem; letter-spacing: .14em; min-width: 84px; text-align: center;
+  color: var(--bordeaux); font-size: .78rem; letter-spacing: .14em; min-width: 84px; text-align: center;
 }
 
 /* ---------- lecteur musique + zoom ---------- */
@@ -344,20 +347,20 @@ body {
   body { padding: max(10px, env(safe-area-inset-top)) 8px max(22px, env(safe-area-inset-bottom)); }
   .entete-livre { margin-bottom: 10px; }
   .entete-livre .marque { font-size: clamp(1.55rem, 7vw, 1.9rem); }
-  .entete-livre .flux { font-size: clamp(.58rem, 2.6vw, .72rem); letter-spacing: .24em; }
-  .entete-livre a.lien-retour { font-size: .72rem; letter-spacing: .12em; padding: 7px 15px; }
+  .entete-livre .flux { font-size: .78rem; letter-spacing: .24em; }
+  .entete-livre a.lien-retour { font-size: .78rem; letter-spacing: .12em; padding: 7px 15px; }
   .livre-lecteur { height: min(66vh, 620px); height: min(66svh, 620px); min-height: 300px; }
   .page-du-livre { padding: 16px 12px; }
   .page-photo { padding: 12px 8px 34px; }
   .page-chapitre p.intro, .page-texte p.intro, .page-livredor p.intro { font-size: .86rem; line-height: 1.62; }
   .page-livredor form { gap: 7px; }
-  .page-livredor label { font-size: .62rem; }
+  .page-livredor label { font-size: .78rem; }
   .page-livredor input, .page-livredor textarea { font-size: .78rem; padding: 8px 9px; }
   .page-livredor textarea { min-height: 62px; }
-  .page-livredor button { min-height: 42px; padding: 9px 14px; font-size: .74rem; }
+  .page-livredor button { min-height: 44px; padding: 9px 14px; font-size: .78rem; }
   .barre-navigation { gap: 6px; margin-top: 12px; }
-  .barre-navigation button { padding: 8px 12px; font-size: .72rem; letter-spacing: .03em; }
-  .barre-navigation .indicateur { min-width: 58px; font-size: .68rem; }
+  .barre-navigation button { padding: 8px 12px; font-size: .78rem; letter-spacing: .03em; min-height: 44px; }
+  .barre-navigation .indicateur { min-width: 58px; font-size: .78rem; }
   #zoom-photo { padding: max(18px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom)); }
   #zoom-photo .fermer { top: max(8px, env(safe-area-inset-top)); right: 12px; min-width: 44px; min-height: 44px; }
   .page-pleine .legende-doree { font-size: .7rem; }

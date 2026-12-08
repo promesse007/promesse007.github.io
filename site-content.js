@@ -23,7 +23,7 @@
            (bouton actif + fleurs roses/dorées comprises), sinon mode perso. */
         var PALETTE_PREMIUM = {
           principale: '#8A6B33', accent: '#C9A227', fond: '#FFFDF8',
-          surface: '#FBF6EC', texte: '#3B3226', doux: '#877A66'
+          surface: '#FBF6EC', texte: '#3B3226', doux: '#756955'
         };
         var egal = function (a, b) {
           return typeof a === 'string' && a.toUpperCase() === b;
@@ -68,8 +68,29 @@
           }
           if (hex.test(t.fond || '')) racine.setProperty('--ivoire', t.fond);
           if (hex.test(t.surface || '')) racine.setProperty('--blanc', t.surface);
-          if (hex.test(t.texte || '')) racine.setProperty('--encre', t.texte);
-          if (hex.test(t.doux || '')) racine.setProperty('--doux', t.doux);
+          /* Garde-fou AA : le livre n'a pas script.js, on corrige ici. */
+          var fondLivre = hex.test(t.fond || '') ? t.fond : '#FFFDF8';
+          var corriger = function (couleur, fond) {
+            var parse = function (h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+            var lum = function (c) {
+              var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+              return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]);
+            };
+            var fg = parse(couleur), bg = parse(fond);
+            var l1 = lum(fg), l2 = lum(bg);
+            var ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            var sombre = l1 < l2;
+            while (ratio < 4.5) {
+              fg = fg.map(function (v) { return sombre ? Math.max(0, Math.round(v * 0.93)) : Math.min(255, Math.round(v * 1.07)); });
+              if (sombre && fg[0] === 0 && fg[1] === 0 && fg[2] === 0) break;
+              if (!sombre && fg[0] === 255 && fg[1] === 255 && fg[2] === 255) break;
+              l1 = lum(fg);
+              ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            }
+            return '#' + fg.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+          };
+          if (hex.test(t.texte || '')) racine.setProperty('--encre', corriger(t.texte, fondLivre));
+          if (hex.test(t.doux || '')) racine.setProperty('--doux', corriger(t.doux, fondLivre));
         }
       }
     }
