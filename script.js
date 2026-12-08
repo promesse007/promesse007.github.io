@@ -286,12 +286,10 @@
     var fermerMenu = function () {
       navEl.classList.remove('ouvert');
       burger.setAttribute('aria-expanded', 'false');
-      burger.setAttribute('aria-label', 'Ouvrir le menu');
     };
     burger.addEventListener('click', function () {
       var ouvert = navEl.classList.toggle('ouvert');
       burger.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
-      burger.setAttribute('aria-label', ouvert ? 'Fermer le menu' : 'Ouvrir le menu');
     });
     liens.forEach(function (a) { a.addEventListener('click', fermerMenu); });
     document.addEventListener('keydown', function (e) {
