@@ -217,16 +217,16 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
 
 #acces-form { margin-top:10px; text-align:left; }
 #acces-form input[type="password"] {
-  width:100%; padding:11px 14px;
+  width:100%; min-height:44px; padding:11px 14px;   /* cible tactile 44 px */
   border:1px solid rgba(200,169,107,.45); border-radius:12px;
   background:var(--blanc); color:var(--encre);
   font-family:var(--texte); font-size:.9rem;
   letter-spacing:.08em;
   transition:border-color .25s ease,box-shadow .25s ease;
 }
-#acces-form input[type="password"]:focus { outline:none; border-color:var(--profond); box-shadow:0 0 0 3px rgba(184,92,120,.14); }
+#acces-form input[type="password"]:focus { outline:none; border-color:var(--profond); box-shadow:0 0 0 3px rgba(133,102,46,.16); }
 .acces-bouton {
-  width:100%; margin-top:16px; border:none; cursor:pointer;
+  width:100%; min-height:44px; margin-top:16px; border:none; cursor:pointer;   /* cible tactile 44 px */
   border-radius:40px; padding:12px 22px;
   background:linear-gradient(135deg,var(--profond),var(--bordeaux-f));
   color:#fff; font-family:var(--texte); font-size:.9rem; font-weight:600;
@@ -246,7 +246,7 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
 .acces-note {
   margin-top:14px; padding-top:12px;
   border-top:1px dashed rgba(200,169,107,.45);
-  font-size:.72rem; color:var(--texte-doux); line-height:1.6;
+  font-size:.75rem; color:var(--texte-doux); line-height:1.6;   /* 12 px minimum */
 }
 .bloc-verrou { margin-top:12px; text-align:center; }
 .bloc-verrou button {
@@ -283,7 +283,7 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
 <!-- ============ CADENAS : écran d'accès personnel ============ -->
 <div id="ecran-acces">
   <div class="acces-boite">
-    <p class="acces-ornement">&#10047;</p>
+    <p class="acces-ornement" aria-hidden="true">&#10047;</p>
     <h1>Espace du propriétaire</h1>
     <p id="acces-sous-titre">Cet espace est protégé par votre mot de passe personnel.</p>
     <form id="acces-form" autocomplete="off">

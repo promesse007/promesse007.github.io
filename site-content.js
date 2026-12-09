@@ -91,6 +91,10 @@
           };
           if (hex.test(t.texte || '')) racine.setProperty('--encre', corriger(t.texte, fondLivre));
           if (hex.test(t.doux || '')) racine.setProperty('--doux', corriger(t.doux, fondLivre));
+          /* Le brun doré du livre descend aussi sur le bandeau champagne
+             (#F0E5C3), plus foncé que l'ivoire : on le pousse jusqu'à AA
+             sur cette surface-là. */
+          if (hex.test(t.principale)) racine.setProperty('--bordeaux', corriger(t.principale, '#F0E5C3'));
         }
       }
     }

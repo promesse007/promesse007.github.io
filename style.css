@@ -26,7 +26,7 @@
   --dore-texte:       #7E6229;   /* or profond lisible — AA 5,63 sur crème */
   --or-doux:          #C9A227;
   --fleur-rouge:      #D9A55B;   /* pétales dorés */
-  --bordeaux:         #8A6B33;   /* couleur principale : brun doré — AA 4,88 */
+  --bordeaux:         #85662E;   /* couleur principale : brun doré — AA 4,67 même sur le fond crème teinté du héro */
   --bordeaux-f:       #6B511F;   /* sa nuance foncée (boutons, pied) */
   --pied-texte:       #E7D3BE;   /* texte du pied — AA 5,12 sur brun foncé */
   --ombre:      0 14px 34px rgba(138, 107, 51, .10);
@@ -902,7 +902,18 @@ html[data-theme="noiretblanc"] .carte-souvenir img { filter: grayscale(1); }
   box-shadow: 0 24px 70px rgba(0,0,0,.55);
   border: 1px solid rgba(201,162,39,.5);
   background: #221A12;
+  /* gestes au doigt : on ne laisse pas le navigateur défiler la
+     page ni zoomer le document pendant qu'on pince la photo */
+  touch-action: none;
+  user-select: none; -webkit-user-select: none;
+  -webkit-user-drag: none; user-drag: none;
+  cursor: zoom-in;
+  transition: transform .22s cubic-bezier(.22,.61,.36,1);
 }
+/* pendant le geste, l'image colle au doigt (sans transition) ;
+   on la libère à la fin pour un retour élastique */
+#visionneuse.geste .vision-photo { transition: none; cursor: grabbing; }
+.vision-photo.zoome { cursor: zoom-out; }
 .vision-legende {
   margin-top: 16px; color: #F5E7D6;
   font-family: var(--titre); font-size: 1.1rem;
@@ -1008,13 +1019,15 @@ html[data-theme="noiretblanc"] .carte-souvenir img { filter: grayscale(1); }
 .barre-cherche .icone-cherche { font-size: .95rem; opacity: .7; }
 #cherche {
   flex: 1; border: none; outline: none; background: transparent;
-  padding: 11px 2px;
+  /* cible tactile : 44 px minimum (règle WCAG 2.5.5 / confort doigt) */
+  min-height: 44px; padding: 11px 2px;
   font-family: var(--texte); font-size: .95rem; color: var(--encre);
 }
 #cherche::placeholder { color: var(--texte-doux); font-size: .88rem; }
 #cherche-effacer {
   border: none; background: transparent; color: var(--texte-doux);
-  font-size: 1rem; cursor: pointer; padding: 4px 6px;
+  font-size: 1rem; cursor: pointer;
+  min-width: 44px; min-height: 44px;
   transition: color .2s ease;
 }
 #cherche-effacer:hover { color: var(--bordeaux); }
@@ -1033,7 +1046,9 @@ html[data-theme="noiretblanc"] .carte-souvenir img { filter: grayscale(1); }
 
 /* ---------- Bouton du film des souvenirs ---------- */
 .bouton-film {
-  display: block; margin: 18px auto 26px; padding: 12px 26px;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px;               /* cible tactile confortable */
+  margin: 18px auto 26px; padding: 12px 26px;
   border-radius: 40px; border: 1px solid var(--dore);
   background: transparent; color: var(--bordeaux);
   font-family: var(--texte); font-size: .78rem; font-weight: 700;
@@ -1292,7 +1307,7 @@ input[type="text"]:focus, input[type="tel"]:focus, input[type="search"]:focus,
 textarea:focus, input[type="datetime-local"]:focus {
   outline: none;
   border-color: var(--bordeaux);
-  box-shadow: 0 0 0 3px rgba(184, 92, 120, .14);
+  box-shadow: 0 0 0 3px rgba(133, 102, 46, .16);
 }
 ::placeholder { color: var(--texte-doux); opacity: .8; }
 button[type="submit"] { border-radius: 40px; }

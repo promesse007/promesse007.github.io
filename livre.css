@@ -4,11 +4,11 @@
    cadres dorés fins, zéro déformation des photos.
    ========================================================== */
 :root {
-  --bordeaux:   #8A6B33;
+  --bordeaux:   #7C6028;   /* AA 4,69 même sur le bandeau champagne du livre */
   --bordeaux-f: #6B511F;
   --dore:       #C9A227;
   --dore-clair: #E6CE96;
-  --dore-texte: #A8862B;   /* or profond : lisible sur l'ivoire */
+  --dore-texte: #7E6229;   /* or profond : lisible sur l'ivoire et le champagne */
   --ivoire:     #FFFDF8;   /* page */
   --blanc:      #FFFDF8;
   --encre:      #3B3226;
@@ -47,7 +47,7 @@ body {
   font-size: .8rem; letter-spacing: .18em; text-transform: uppercase;
   border: 1px solid rgba(201, 162, 39, .5);
   border-radius: 40px; padding: 8px 18px;
-  min-height: 42px; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
   transition: background .25s ease, color .25s ease;
 }
 .entete-livre a.lien-retour:hover { background: var(--dore); color: #fff; }
@@ -121,13 +121,13 @@ body {
 }
 .sommaire-lister button:hover { background: rgba(200, 162, 39, .12); }
 .sommaire-lister .rn { font-family: var(--titre); color: var(--bordeaux); min-width: 34px; font-style: italic; }
-.sommaire-lister .puce-dore { color: var(--dore); }
+.sommaire-lister .puce-dore { color: var(--dore-texte); }
 
 /* ouverture de chapitre */
 .page-chapitre { justify-content: center; }
 .page-chapitre .num-chapitre {
   font-family: var(--titre); font-style: italic;
-  color: var(--dore); font-size: 1.05rem; letter-spacing: .1em;
+  color: var(--dore-texte); font-size: 1.05rem; letter-spacing: .1em;
 }
 .page-chapitre h3 {
   font-family: var(--manuscrite); font-weight: 400;

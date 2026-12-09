@@ -24,6 +24,59 @@
     return 'Souvenirs';
   }
 
+  /* ==========================================================
+     PHOTOS : variantes légères + dimensions (Étape 2)
+     ----------------------------------------------------------
+     Une photo s'affiche dans une vignette d'environ 240 px de
+     large, ou en plein écran dans la visionneuse. Plutôt que de
+     télécharger toujours l'original (1280 px), on propose au
+     navigateur de choisir la bonne taille :
+
+       images/x-400.webp  400w   → téléphone
+       images/x-800.webp  800w   → tablette, écran dense
+       images/x.webp     1280w   → visionneuse plein écran
+
+     Les variantes sont créées par variations-images.mjs ; les
+     dimensions viennent de tailles-images.js (width/height
+     posés avant le chargement → pas de saut de mise en page).
+     ========================================================== */
+  var TAILLES = window.TAILLES_IMAGES || {};
+
+  function cheminVariantes(src) {
+    /* images/galerie/studio-05.webp → base « images/galerie/studio-05 ».
+       On refuse seulement nos propres variantes (-400/-800) pour ne pas
+       enchaîner studio-05-400-400.webp. */
+    if (!src || !/\.webp$/i.test(src) || /-(400|800|1200)\.webp$/i.test(src)) return null;
+    return src.replace(/\.webp$/i, '');
+  }
+
+  function poserPhoto(img, src, opts) {
+    opts = opts || {};
+    img.src = src;
+    if (!img.hasAttribute('alt')) img.alt = '';
+    img.decoding = img.decoding || 'async';
+
+    var base = cheminVariantes(src);
+    var d = TAILLES[src];
+    /* d = [largeur, hauteur, variantes réellement générées] : on ne
+       référence que ces largeurs-là, donc jamais de lien cassé. */
+    if (base && d && d[2] && d[2].length) {
+      var entrees = d[2].map(function (l) { return base + '-' + l + '.webp ' + l + 'w'; });
+      entrees.push(src + ' ' + d[0] + 'w');
+      img.srcset = entrees.join(', ');
+      img.sizes = opts.sizes || '(max-width: 680px) 46vw, 240px';
+    }
+
+    if (d && !opts.pleineEcran) {
+      img.width = d[0];
+      img.height = d[1];
+    } else if (d) {
+      /* visionneuse : on garde le rapport, la CSS règle la taille */
+      img.style.aspectRatio = d[0] + ' / ' + d[1];
+    }
+    return img;
+  }
+
   /* ---------- Installation Android (PWA), désactivée par défaut ---------- */
   (function installationApplication() {
     var bouton = $('#installer-application');
@@ -354,7 +407,7 @@
       photo.className = 'recit-photo';
       if (bloc.image) {
         var img = document.createElement('img');
-        img.src = bloc.image;
+        poserPhoto(img, bloc.image, { sizes: '(max-width: 680px) 80vw, 240px' });
         img.alt = bloc.titre || 'Souvenir';
         img.loading = 'lazy';
         img.decoding = 'async';
@@ -737,7 +790,7 @@
     b.setAttribute('aria-label', 'Agrandir : ' + (photo.legende || nomCategorie(photo.cat)));
 
     var img = document.createElement('img');
-    img.src = photo.src;
+    poserPhoto(img, photo.src, { sizes: '(max-width: 680px) 46vw, 240px' });
     img.alt = photo.legende || nomCategorie(photo.cat);
     img.loading = 'lazy';
     img.decoding = 'async';
@@ -782,9 +835,12 @@
     // (ex. Famille & invités) : on navigue alors dans tout l'album.
     var source = depuisListeComplete ? galerie.liste : galerie.affichees;
     if (!source.length) return;
+    remettreImage();   /* nouvelle photo : on repart d'un zoom neutre */
     vis.index = (i + source.length) % source.length;
     var p = source[vis.index];
-    vis.image.src = p.src;
+    /* visionneuse plein écran : le navigateur choisit la taille
+       selon la largeur réelle de l'écran (sizes: 100vw) */
+    poserPhoto(vis.image, p.src, { pleineEcran: true, sizes: '100vw' });
     vis.image.alt = p.legende || nomCategorie(p.cat);
     vis.legende.textContent = p.legende || nomCategorie(p.cat);
     vis.compteur.textContent = (vis.index + 1) + ' / ' + source.length;
@@ -796,14 +852,232 @@
   function fermerVisionneuse() {
     vis.boite.classList.remove('ouverte');
     document.body.style.overflow = '';
+    remettreImage();
   }
   function allerA(delta) { ouvrirVisionneuse(vis.index + delta); }
+
+  /* ---------- Gestes au doigt (Étape 2) ----------
+     Trois gestes, tous gérés par les Pointer Events (tactile,
+     souris et stylet au même endroit) :
+       • un doigt qui glisse à droite/gauche → photo précédente/suivante ;
+       • deux doigts qui s'écartent         → loupe (zoom 1× → 4×),
+         on déplace ensuite la loupe au doigt ;
+       • double appui                       → zoom 2,5× au point touché.
+     Quand la loupe est ouverte, le glisser déplace l'image au lieu
+     de changer de photo (sinon on ne pourrait jamais se déplacer). */
+  var geste = {
+    pointeurs: new Map(),   /* id → {x, y} : les doigts posés */
+    depart: null,           /* état mémorisé au début du geste */
+    bouge: false,           /* le doigt a bougé ≠ simple appui */
+    zoom: 1, tx: 0, ty: 0,  /* transformation courante de l'image */
+    dernierAppui: 0, xAppui: 0, yAppui: 0,
+    ignoreClic: false       /* un glisser ne doit pas fermer la fenêtre */
+  };
+
+  /* centre de l'image sans la transformation (origine = centre CSS) */
+  function centreImage() {
+    var r = vis.image.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - geste.tx, y: r.top + r.height / 2 - geste.ty };
+  }
+
+  function appliquerTransform(resistance) {
+    var d = resistance || 1;
+    vis.image.classList.toggle('zoome', geste.zoom > 1.01);
+    vis.image.style.transform =
+      'translate(' + Math.round(geste.tx * d) + 'px,' + Math.round(geste.ty) + 'px) scale(' +
+      (geste.zoom * (d < 1 ? d : 1)).toFixed(4) + ')';
+  }
+
+  /* on ne laisse jamais l'image sortir de son cadre : sinon on
+     verrait le fond noir à travers les coins. */
+  function bornerZoom() {
+    if (geste.zoom <= 1.001) { geste.zoom = 1; geste.tx = 0; geste.ty = 0; return; }
+    var r = vis.image.getBoundingClientRect();
+    var l = r.width / geste.zoom, h = r.height / geste.zoom;
+    var maxX = (l * geste.zoom - l) / 2, maxY = (h * geste.zoom - h) / 2;
+    geste.tx = Math.max(-maxX, Math.min(maxX, geste.tx));
+    geste.ty = Math.max(-maxY, Math.min(maxY, geste.ty));
+  }
+
+  function remettreImage() {
+    geste.zoom = 1; geste.tx = 0; geste.ty = 0;
+    geste.pointeurs.clear(); geste.depart = null;
+    if (vis.image) {
+      vis.image.style.transform = '';
+      vis.image.classList.remove('zoome');
+    }
+  }
+
+  function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+  function debuterGeste(e) {
+    if (!vis.boite || !vis.boite.classList.contains('ouverte')) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    geste.pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    geste.bouge = false;
+    geste.ignoreClic = false;
+
+    if (geste.pointeurs.size === 1) {
+      var p = { x: e.clientX, y: e.clientY };
+      geste.depart = { mode: 'doigt', x: p.x, y: p.y, t: Date.now(),
+                       zoom: geste.zoom, tx: geste.tx, ty: geste.ty };
+    } else if (geste.pointeurs.size === 2) {
+      var pts = Array.from(geste.pointeurs.values());
+      geste.depart = { mode: 'pince', dist: distance(pts[0], pts[1]),
+                       milieu: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 },
+                       zoom: geste.zoom, tx: geste.tx, ty: geste.ty };
+    } else {
+      geste.depart = null;   /* 3 doigts : on n'interprète rien */
+    }
+    if (geste.depart) vis.boite.classList.add('geste');
+  }
+
+  function poursuivreGeste(e) {
+    if (!geste.depart || !geste.pointeurs.has(e.pointerId)) return;
+    geste.pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    var pts = Array.from(geste.pointeurs.values());
+
+    if (geste.depart.mode === 'pince' && pts.length >= 2) {
+      var d = distance(pts[0], pts[1]);
+      if (d < 10) return;
+      var m = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      var z0 = geste.depart.zoom || 1;
+      var z1 = Math.max(1, Math.min(4, geste.depart.zoom * (d / geste.depart.dist)));
+      var c = centreImage();
+      /* on garde sous les doigts le point qui était entre eux */
+      var localX = (geste.depart.milieu.x - c.x - geste.depart.tx) / z0;
+      var localY = (geste.depart.milieu.y - c.y - geste.depart.ty) / z0;
+      geste.zoom = z1;
+      geste.tx = m.x - c.x - z1 * localX;
+      geste.ty = m.y - c.y - z1 * localY;
+      geste.bouge = true;
+      appliquerTransform();
+      return;
+    }
+
+    if (geste.depart.mode !== 'doigt' || pts.length !== 1) return;
+    var dx = e.clientX - geste.depart.x, dy = e.clientY - geste.depart.y;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) geste.bouge = true;
+    if (!geste.bouge) return;
+
+    if (geste.zoom > 1) {
+      /* loupe ouverte : on promène l'image */
+      geste.tx = geste.depart.tx + dx;
+      geste.ty = geste.depart.ty + dy;
+      bornerZoom();
+      appliquerTransform();
+    } else {
+      /* pas de loupe : l'image suit le doigt, avec une légère
+         résistance quand elle arrive au bout de sa course */
+      geste.tx = dx;
+      var r = vis.image.getBoundingClientRect();
+      var large = Math.max(40, r.width * 0.35);
+      geste.tx = Math.abs(dx) > large ? Math.sign(dx) * (large + (Math.abs(dx) - large) * 0.35) : dx;
+      geste.ty = 0;
+      appliquerTransform(1 - Math.min(0.18, Math.abs(dx) / 1400));
+    }
+  }
+
+  function finirGeste(e) {
+    if (!geste.pointeurs.has(e.pointerId)) return;
+    geste.pointeurs.delete(e.pointerId);
+    var restants = geste.pointeurs.size;
+
+    if (geste.depart && geste.depart.mode === 'doigt' && restants === 0) {
+      var dx = e.clientX - geste.depart.x;
+      var dt = Math.max(1, Date.now() - geste.depart.t);
+      var vitesse = Math.abs(dx) / dt;
+
+      if (geste.bouge) {
+        if (geste.zoom > 1) {
+          /* loupe ouverte : on remet l'image dans son cadre */
+          bornerZoom();
+          appliquerTransform();
+        } else if (Math.abs(dx) > 60 || vitesse > 0.45) {
+          /* glissement franc : on change de photo */
+          geste.ignoreClic = true;
+          remettreImage();
+          allerA(dx < 0 ? 1 : -1);
+        } else {
+          /* glissement trop court : on revient tranquillement */
+          remettreImage();
+        }
+      } else {
+        /* appui sans déplacement : un second appui rapide ouvre
+           la loupe au point touché, ou la referme si elle est déjà
+           ouverte (z0 > 1 → zoomerAuPoint revient à 1×) */
+        var maintenant = Date.now();
+        var doubleAppui = maintenant - geste.dernierAppui < 320 &&
+          Math.hypot(e.clientX - geste.xAppui, e.clientY - geste.yAppui) < 30;
+        if (doubleAppui) {
+          zoomerAuPoint(e.clientX, e.clientY);   /* le zoom est déjà posé */
+          geste.dernierAppui = 0;
+        } else {
+          geste.dernierAppui = maintenant;
+          geste.xAppui = e.clientX; geste.yAppui = e.clientY;
+          if (geste.zoom > 1) { bornerZoom(); appliquerTransform(); }
+          else { geste.tx = 0; geste.ty = 0; vis.image.style.transform = ''; vis.image.classList.remove('zoome'); }
+        }
+      }
+    }
+
+    if (restants === 0) {
+      geste.depart = null;
+      geste.bouge = false;
+      if (vis.boite) vis.boite.classList.remove('geste');
+      /* si la loupe est restée ouverte, on borne pour rester dedans */
+      if (geste.zoom > 1) { bornerZoom(); appliquerTransform(); }
+    } else if (restants === 1 && geste.depart && geste.depart.mode === 'pince') {
+      /* un seul doigt relevé : on reprend en glisser normal */
+      var reste = Array.from(geste.pointeurs.values())[0];
+      geste.depart = { mode: 'doigt', x: reste.x, y: reste.y, t: Date.now(),
+                       zoom: geste.zoom, tx: geste.tx, ty: geste.ty };
+      geste.bouge = true;
+    }
+  }
+
+  function zoomerAuPoint(x, y) {
+    var c = centreImage();
+    var z0 = geste.zoom, z1 = z0 > 1.2 ? 1 : 2.5;
+    var localX = (x - c.x - geste.tx) / z0;
+    var localY = (y - c.y - geste.ty) / z0;
+    geste.zoom = z1;
+    geste.tx = x - c.x - z1 * localX;
+    geste.ty = y - c.y - z1 * localY;
+    bornerZoom();
+    appliquerTransform();
+    geste.ignoreClic = true;
+  }
 
   if (vis.boite) {
     vis.fermer.addEventListener('click', fermerVisionneuse);
     vis.precedent.addEventListener('click', function () { allerA(-1); });
     vis.suivant.addEventListener('click', function () { allerA(1); });
-    vis.boite.addEventListener('click', function (e) { if (e.target === vis.boite) fermerVisionneuse(); });
+    vis.boite.addEventListener('click', function (e) {
+      if (geste.ignoreClic) { geste.ignoreClic = false; return; }
+      if (e.target === vis.boite) fermerVisionneuse();
+    });
+
+    /* gestes au doigt (et à la souris) sur toute la fenêtre */
+    vis.boite.addEventListener('pointerdown', debuterGeste);
+    window.addEventListener('pointermove', poursuivreGeste, { passive: true });
+    window.addEventListener('pointerup', finirGeste);
+    window.addEventListener('pointercancel', finirGeste);
+    /* la molette agrandit la photo comme une loupe */
+    vis.boite.addEventListener('wheel', function (e) {
+      if (!vis.boite.classList.contains('ouverte')) return;
+      e.preventDefault();
+      var c = centreImage();
+      var z0 = geste.zoom;
+      var z1 = Math.max(1, Math.min(4, z0 * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      var localX = (e.clientX - c.x - geste.tx) / z0;
+      var localY = (e.clientY - c.y - geste.ty) / z0;
+      geste.zoom = z1;
+      geste.tx = e.clientX - c.x - z1 * localX;
+      geste.ty = e.clientY - c.y - z1 * localY;
+      bornerZoom();
+      appliquerTransform();
+    }, { passive: false });
     document.addEventListener('keydown', function (e) {
       if (!vis.boite.classList.contains('ouverte')) return;
       if (e.key === 'Escape')     fermerVisionneuse();
@@ -865,7 +1139,8 @@
           b.type = 'button';
           b.dataset.src = p.src;
           var im = document.createElement('img');
-          im.src = p.src; im.alt = p.legende || bloc.titre;
+          poserPhoto(im, p.src, { sizes: '(max-width: 680px) 46vw, 240px' });
+          im.alt = p.legende || bloc.titre;
           im.loading = 'lazy'; im.decoding = 'async';
           b.appendChild(im);
           if (p.legende) {
@@ -1294,7 +1569,7 @@
   var THEMES = {
     /* Blanc ivoire, filets dorés, fleurs roses et dorées — l'invitation premium */
     premium: { vars: {
-      '--bordeaux': '#8A6B33', '--bordeaux-f': '#6B511F',
+      '--bordeaux': '#85662E', '--bordeaux-f': '#6B511F',
       '--dore': '#C9A227', '--dore-clair': '#E6CE96',
       '--creme': '#FFFDF8', '--beige': '#FBF6EC', '--beige-foncé': '#F4EBDC',
       '--encre': '#3B3226', '--texte-doux': '#756955',
@@ -1481,6 +1756,13 @@
     var encre = (rs.getPropertyValue('--encre') || '').trim() || '#3B3226';
     rs.setProperty('--texte-doux', corrigerContraste(doux, fond));
     rs.setProperty('--encre', corrigerContraste(encre, fond));
+    /* Le brun doré sert de texte sur le fond crème teinté par le
+       dégradé du héro (#F7EFE0), plus sombre que le crème du site :
+       on le pousse jusqu'à AA sur la surface claire la plus foncée.
+       Il sert aussi de fond (texte blanc dessus) — l'assombrir
+       n'amoindrit donc jamais le contraste. */
+    var principale = (rs.getPropertyValue('--bordeaux') || '').trim() || '#85662E';
+    rs.setProperty('--bordeaux', corrigerContraste(principale, '#F4EBDC'));
   }
   window.garantirTextesAA = garantirTextesAA;
 

@@ -269,9 +269,9 @@
   couvertureEl = document.createElement('article');
   couvertureEl.className = 'page-couverture';
   couvertureEl.innerHTML =
-    '<span class="ornement">&#10086;</span>' +
+    '<span class="ornement" aria-hidden="true">&#10086;</span>' +
     '<p class="sur-titre">' + (LIVRE.sousTitreCouverture || 'Le livre de nos souvenirs') + '</p>' +
-    '<h2>Bosseno Josiane<br><span style="opacity:.75;font-size:.8em">&amp;</span><br>Olakiba Armand</h2>' +
+    '<h2>Bosseno Josiane<br><span style="opacity:1;font-size:.8em">&amp;</span><br>Olakiba Armand</h2>' +
       '<p class="sous-ligne">Une promesse, une vie à écrire.</p>' +
     '<p class="fin-couv">' + (LIVRE.basCouverture || '') + '</p>';
   faire(couvertureEl);
@@ -304,7 +304,7 @@
       var pc = document.createElement('article');
       pc.className = 'page-chapitre';
       pc.innerHTML =
-        '<span class="ornement">&#10086;</span>' +
+        '<span class="ornement" aria-hidden="true">&#10086;</span>' +
         '<p class="num-chapitre">Chapitre ' + ch.num + '</p>' +
         '<h3>' + ch.titre + '</h3>' +
         (ch.intro ? '<p class="intro">' + '' + '</p>' : '');
@@ -354,7 +354,7 @@
   var creditEl = document.createElement('article');
   creditEl.className = 'page-credit';
   creditEl.innerHTML =
-    '<span class="orneme">&#10086;</span>' +
+    '<span class="orneme" aria-hidden="true">&#10086;</span>' +
     '<p class="credit">Josiane &amp; Armand</p>' +
     '<p class="gratitude">Notre histoire continue, souvenir après souvenir</p>';
   faire(creditEl);
