@@ -1405,3 +1405,287 @@ html[data-theme="bordeaux"] #accueil::after {
   .accueil-interne h1 { font-size: clamp(2.45rem, 11vw, 3.2rem); }
   #bouton-decouvrir, #bouton-infos { display: block; width: 100%; margin: 12px 0 0; }
 }
+
+/* ==========================================================
+   ÉTAPE 3 — NOUVEAUTÉS, ALBUMS, MUR, J'AIME, AGENDA, ZIP
+   Blanc & or · cibles tactiles 44 px · lisible dès 360 px
+   ========================================================== */
+
+/* ---------- J'aime (bouton partagé, anonyme) ---------- */
+.jaime {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 7px; min-height: 44px; min-width: 44px;
+  padding: 8px 16px;
+  border: 1px solid rgba(201,162,39,.55);
+  border-radius: 40px;
+  background: transparent;
+  font-family: var(--texte); font-size: .78rem; font-weight: 600;
+  letter-spacing: .06em; color: var(--texte-doux);
+  cursor: pointer; transition: all .25s ease;
+}
+.jaime:hover { border-color: var(--dore); color: var(--bordeaux); background: rgba(201,162,39,.08); }
+.jaime:focus-visible { outline: 2px solid var(--dore); outline-offset: 2px; }
+.jaime-coeur { font-size: 1rem; line-height: 1; color: var(--dore); transition: transform .25s ease; }
+.jaime.actif {
+  background: var(--champagne);
+  border-color: var(--dore);
+  color: var(--bordeaux-f);
+}
+.jaime.actif .jaime-coeur { transform: scale(1.15); }
+.jaime-nombre { font-variant-numeric: tabular-nums; }
+.jaime-nombre:empty { display: none; }
+
+/* zone « j'aime » sous les métadonnées d'une carte, alignée à droite */
+.zone-jaime { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+/* dans la visionneuse : fond sombre, on allume le bouton */
+.vision-jaime { display: flex; justify-content: center; margin-top: 12px; }
+.vision-jaime .jaime {
+  border-color: rgba(201,162,39,.55);
+  background: rgba(255,253,248,.07);
+  color: var(--pied-texte);
+}
+.vision-jaime .jaime:hover { background: rgba(201,162,39,.2); color: var(--dore-clair); }
+.vision-jaime .jaime.actif { background: rgba(201,162,39,.28); color: var(--dore-clair); }
+.vision-jaime .jaime-coeur { color: var(--dore-clair); }
+
+/* ---------- Barre galerie : film + ZIP côte à côte ---------- */
+.barre-galerie {
+  display: flex; flex-wrap: wrap;
+  justify-content: center; align-items: center;
+  gap: 12px; margin: 18px 0 4px;
+}
+.barre-galerie .bouton-film { margin: 0; }
+.barre-galerie .bouton-film:disabled { opacity: .55; cursor: progress; }
+.note-zip {
+  max-width: 760px; margin: 6px auto 22px; text-align: center;
+  font-size: .9rem; color: var(--texte-doux); font-style: italic;
+  line-height: 1.6;
+}
+
+/* ---------- Fil des nouveautés ---------- */
+.fil-abonnement { text-align: center; margin: 26px 0 8px; }
+.fil-bouton {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 12px 26px;
+  border-radius: 40px; border: 1px solid var(--dore);
+  background: transparent; color: var(--bordeaux);
+  font-family: var(--texte); font-size: .78rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  cursor: pointer; transition: all .25s ease;
+}
+.fil-bouton:hover:not(:disabled) { background: var(--dore); color: #fff; }
+.fil-bouton:disabled { opacity: .7; cursor: default; }
+.fil-bouton:focus-visible { outline: 2px solid var(--dore); outline-offset: 3px; }
+.fil-note {
+  max-width: 620px; margin: 10px auto 0;
+  font-size: .85rem; color: var(--texte-doux); line-height: 1.6;
+}
+.fil-liste {
+  list-style: none;
+  max-width: 780px; margin: 22px auto 0;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.fil-groupe {
+  align-self: center;
+  margin: 14px 0 2px;
+  font-family: var(--texte); font-size: .72rem; font-weight: 700;
+  letter-spacing: .26em; text-transform: uppercase;
+  color: var(--dore-texte);
+}
+.fil-entree { display: block; }
+.fil-ouvrir {
+  display: flex; align-items: center; gap: 16px;
+  width: 100%; min-height: 44px;
+  padding: 12px 18px; text-align: left;
+  border: 1px solid rgba(201,162,39,.3);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+  box-shadow: var(--ombre);
+  font-family: var(--texte); color: inherit;
+  cursor: pointer; transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+.fil-ouvrir:hover { transform: translateY(-3px); box-shadow: var(--ombre-forte); border-color: rgba(201,162,39,.6); }
+.fil-ouvrir:focus-visible { outline: 2px solid var(--dore); outline-offset: 2px; }
+.fil-ouvrir img {
+  flex: 0 0 auto;
+  width: 76px; height: 76px; object-fit: cover;
+  border-radius: 10px; border: 1px solid rgba(201,162,39,.35);
+  background: linear-gradient(150deg, var(--beige), var(--beige-foncé));
+}
+.fil-pastille {
+  flex: 0 0 auto;
+  display: grid; place-items: center;
+  width: 76px; height: 76px; border-radius: 50%;
+  background: var(--champagne); border: 1px solid rgba(201,162,39,.4);
+  color: var(--dore); font-size: 1.5rem;
+}
+.fil-texte { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.fil-titre {
+  font-family: var(--texte); font-size: .74rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--dore-texte);
+}
+.fil-corps {
+  font-family: var(--titre); font-size: 1.02rem; line-height: 1.4;
+  color: var(--encre);
+  overflow-wrap: break-word;
+}
+.fil-quand { font-size: .78rem; color: var(--texte-doux); font-style: italic; }
+.fil-vide {
+  max-width: 620px; margin: 26px auto 0; text-align: center;
+  font-size: .95rem; color: var(--texte-doux); font-style: italic; line-height: 1.7;
+}
+
+/* ---------- Barre d'actions du mariage (.ics, WhatsApp, partage) ---------- */
+.actions-mariage {
+  display: flex; flex-wrap: wrap;
+  justify-content: center; align-items: center;
+  gap: 12px; margin-top: 34px;
+}
+.action-mariage {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 12px 24px;
+  border: 1px solid var(--dore); border-radius: 40px;
+  background: transparent; color: var(--bordeaux);
+  font-family: var(--texte); font-size: .76rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  text-decoration: none; text-align: center;
+  cursor: pointer; transition: all .25s ease;
+}
+.action-mariage:hover { background: var(--dore); color: #fff; }
+.action-mariage:focus-visible { outline: 2px solid var(--dore); outline-offset: 3px; }
+.action-note {
+  flex: 1 1 100%;
+  max-width: 620px; margin: 4px auto 0; text-align: center;
+  font-size: .85rem; color: var(--texte-doux); line-height: 1.6;
+}
+
+/* ---------- Compte à rebours → remerciement ---------- */
+.remerciement-liens {
+  display: flex; flex-wrap: wrap;
+  justify-content: center; gap: 12px;
+  margin-top: 22px;
+}
+.remerciement-liens a {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 11px 24px;
+  border: 1px solid var(--dore); border-radius: 40px;
+  font-family: var(--texte); font-size: .76rem; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--bordeaux); text-decoration: none;
+  transition: all .25s ease;
+}
+.remerciement-liens a:hover { background: var(--dore); color: #fff; }
+.remerciement-liens a:focus-visible { outline: 2px solid var(--dore); outline-offset: 3px; }
+
+/* ---------- Les albums (une carte par catégorie) ---------- */
+.grille-albums {
+  max-width: 1140px; margin: 34px auto 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(258px, 1fr));
+  gap: 22px;
+}
+.carte-album {
+  display: flex; flex-direction: column;
+  background: var(--blanc);
+  border: 1px solid rgba(201,162,39,.3);
+  border-radius: var(--rayon);
+  overflow: hidden;
+  box-shadow: var(--ombre);
+  transition: transform .4s ease, box-shadow .4s ease;
+}
+.carte-album:hover { transform: translateY(-6px); box-shadow: var(--ombre-forte); }
+.album-couverture {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: linear-gradient(150deg, var(--beige), var(--beige-foncé));
+}
+.album-couverture img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 1.1s ease;
+}
+.carte-album:hover .album-couverture img { transform: scale(1.06); }
+.album-couverture.sans-image::after {
+  content: "\2665";
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: 2rem; color: var(--dore); opacity: .6;
+}
+.album-corps {
+  display: flex; flex-direction: column; align-items: flex-start;
+  gap: 6px; padding: 18px 20px 22px; flex: 1;
+}
+.album-corps h3 {
+  font-family: var(--titre); font-size: 1.3rem; font-weight: 600;
+  color: var(--bordeaux); line-height: 1.25;
+}
+.album-compte { font-size: .82rem; color: var(--texte-doux); }
+.album-ouvrir {
+  margin-top: 12px;
+  min-height: 44px; padding: 10px 22px;
+  border: 1px solid var(--dore); border-radius: 40px;
+  background: transparent; color: var(--bordeaux);
+  font-family: var(--texte); font-size: .74rem; font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase;
+  cursor: pointer; transition: all .25s ease;
+}
+.album-ouvrir:hover { background: var(--dore); color: #fff; }
+.album-ouvrir:focus-visible { outline: 2px solid var(--dore); outline-offset: 3px; }
+
+/* ---------- Mur de messages ---------- */
+.mur {
+  max-width: 1140px; margin: 34px auto 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 20px;
+}
+.mur-message {
+  display: flex; flex-direction: column;
+  background: var(--blanc);
+  border: 1px solid rgba(201,162,39,.32);
+  border-radius: var(--rayon);
+  padding: 24px 22px 18px;
+  box-shadow: var(--ombre);
+  position: relative;
+  transition: transform .4s ease, box-shadow .4s ease;
+}
+.mur-message::before {
+  content: "\201C";
+  position: absolute; top: 6px; left: 16px;
+  font-family: var(--titre); font-size: 3.2rem; line-height: 1;
+  color: var(--dore); opacity: .35; pointer-events: none;
+}
+.mur-message:hover { transform: translateY(-5px); box-shadow: var(--ombre-forte); }
+.mur-texte {
+  font-family: var(--titre); font-size: 1.08rem; line-height: 1.55;
+  color: var(--encre); overflow-wrap: break-word;
+}
+.mur-auteur {
+  margin-top: 12px;
+  font-family: var(--texte); font-size: .72rem; font-weight: 700;
+  letter-spacing: .16em; text-transform: uppercase;
+  color: var(--dore-texte);
+}
+.mur-pied { display: flex; justify-content: flex-end; margin-top: 6px; }
+.mur-vide {
+  max-width: 620px; margin: 28px auto 0; text-align: center;
+  font-size: .95rem; color: var(--texte-doux); font-style: italic; line-height: 1.7;
+}
+
+/* ==========================================================
+   ÉTAPE 3 — RESPONSIVE (360 px sans débordement)
+   ========================================================== */
+@media (max-width: 680px) {
+  .barre-galerie { gap: 10px; }
+  .barre-galerie .bouton-film { flex: 1 1 240px; margin: 0; }
+  .fil-ouvrir { gap: 12px; padding: 12px 14px; }
+  .fil-ouvrir img, .fil-pastille { width: 64px; height: 64px; }
+  .fil-corps { font-size: .97rem; }
+  .actions-mariage { gap: 10px; }
+  .action-mariage { flex: 1 1 250px; }
+  .grille-albums { grid-template-columns: 1fr; gap: 18px; }
+  .mur { grid-template-columns: 1fr; gap: 16px; }
+  .remerciement-liens a { flex: 1 1 240px; justify-content: center; }
+}

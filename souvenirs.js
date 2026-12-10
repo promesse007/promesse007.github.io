@@ -208,6 +208,16 @@
       ligne.textContent = meta.join(' · ');
       pied.appendChild(ligne);
     }
+
+    /* Le « J'aime » (voir jaimes.js) : bouton ajouté seulement si
+       le module est chargé — la page reste lisible sans lui. */
+    if (window.Jaimes && s.id) {
+      var zoneJaime = document.createElement('div');
+      zoneJaime.className = 'zone-jaime';
+      pied.appendChild(zoneJaime);
+      Jaimes.poser('souvenir:' + s.id, zoneJaime, (s.legende || '').slice(0, 40));
+    }
+
     carte.appendChild(pied);
     return carte;
   }
@@ -218,6 +228,10 @@
       .then(function (r) { if (!r.ok) throw new Error('réponse ' + r.status); return r.json(); })
       .then(function (souvenirs) {
         grille.innerHTML = '';
+        /* Le fil des nouveautés et le mur de messages lisent la même
+           liste : on la publie et on prévient (voir script.js). */
+        window.SouvenirsPublies = souvenirs;
+        document.dispatchEvent(new CustomEvent('souvenirs:maj'));
         if (!souvenirs.length) {
           note.hidden = false;
           note.classList.remove('err');
@@ -228,6 +242,8 @@
         souvenirs.forEach(function (s) { grille.appendChild(carteSouvenir(s)); });
       })
       .catch(function () {
+        window.SouvenirsPublies = window.SouvenirsPublies || [];
+        document.dispatchEvent(new CustomEvent('souvenirs:maj'));
         note.hidden = false;
         note.classList.add('err');
         note.textContent = 'Les souvenirs ne peuvent pas être lus tout de suite (connexion Internet ?). Ils reviendront au prochain chargement de la page.';
@@ -235,4 +251,7 @@
   }
 
   charger();
+  /* Permet à script.js de relancer la lecture (le fil se rafraîchit
+     tout seul pendant la visite) sans refaire deux appels réseau. */
+  window.SouvenirsRafraichir = charger;
 })();

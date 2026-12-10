@@ -20,6 +20,14 @@
 //   le navigateur reçoit un jeton signé valable 12 h (jamais le hash)
 // • GET  /admin/session               — valide le jeton en cours
 // • POST /admin/mot-de-passe          — change le mot de passe (admin)
+// • GET  /jaimes                      — les compteurs « J'aime » (public)
+// • POST /jaimes                      — ajouter ou retirer son j'aime (public)
+// • GET  /notifications/cle           — la clé publique Web Push (public)
+// • POST /notifications/abonnement    — s'abonner ou se désabonner (public)
+// • POST /admin/notifier              — prévenir tous les abonnés (admin)
+//
+// Les j'aime sont des compteurs anonymes (une cible, un nombre) :
+// ni compte, ni adresse, ni empreinte d'appareil ne sont conservés.
 //
 // L'administrateur s'authentifie avec l'en-tête X-Admin-Jeton (fourni par
 // /admin/connexion) ou, en secours, X-Admin-Cle (la clé ADMIN_SECRET).
@@ -32,6 +40,7 @@ import { Hono } from "hono";
 import { attachDatabasePool } from "@neon/functions";
 import { Pool } from "pg";
 import { createHash, pbkdf2Sync, randomBytes, timingSafeEqual } from "node:crypto";
+import * as webpush from "web-push";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
 attachDatabasePool(pool);
@@ -441,7 +450,46 @@ app.post("/admin/souvenirs/:id/publier", async (c) =>
       [c.req.param("id")]
     );
     if (!r.rows.length) return c.text("Souvenir introuvable (ou déjà lu).", 404);
+
+    /* On prévient les invités abonnés. La publication reste valable
+       même si une notification échoue : jamais l'inverse. */
+    try {
+      const s = await pool.query(`select auteur, legende from souvenirs where id = $1`, [c.req.param("id")]);
+      const auteur = s.rows[0]?.auteur ? String(s.rows[0].auteur) : "vos proches";
+      const legende = s.rows[0]?.legende ? String(s.rows[0].legende) : "Venez le voir sur l'album.";
+      await prevenirAbonnes(
+        "Un nouveau souvenir de " + auteur,
+        legende.slice(0, 140),
+        "#souvenirs"
+      );
+    } catch {
+      /* une notification rate : le souvenir est déjà publié */
+    }
     return c.json({ ok: true, statut: "publie" });
+  })
+);
+
+/* ============ POST /admin/notifier — un mot à tous les abonnés ============
+   Utilisé depuis l'administration pour envoyer un rappel
+   (« demain la bénédiction à 12 h ») à tous les téléphones abonnés. */
+app.post("/admin/notifier", async (c) =>
+  gardeAdmin(c, async () => {
+    let entree: any;
+    try { entree = await c.req.json(); }
+    catch { return c.json({ erreur: "Données illisibles." }, 400); }
+
+    const titre = String(entree?.titre || "").trim().slice(0, 80);
+    const message = String(entree?.message || "").trim().slice(0, 200);
+    const url = String(entree?.url || "#souvenirs").slice(0, 200);
+    if (!titre || !message) {
+      return c.json({ erreur: "Titre et message sont obligatoires." }, 400);
+    }
+    try {
+      const resultat = await prevenirAbonnes(titre, message, url);
+      return c.json({ ok: true, ...resultat }, 200, { "Cache-Control": "no-store" });
+    } catch (e: any) {
+      return c.json({ erreur: "Envoi impossible : " + (e?.message || "erreur serveur") }, 500);
+    }
   })
 );
 
@@ -607,6 +655,217 @@ app.get("/media/:id", async (c) => {
     "X-Content-Type-Options": "nosniff",
   });
 });
+
+/* ============ J'AIME — un compteur anonyme par cible ============
+   Deux colonnes, pas de compte ni d'appareil : la table ne garde
+   que « combien de fois » une photo ou un message a été aimé. */
+let tableJaimesPromesse: Promise<void> | null = null;
+function tableJaimes(): Promise<void> {
+  if (!tableJaimesPromesse) {
+    tableJaimesPromesse = pool
+      .query(
+        `create table if not exists jaimes (
+           cible text primary key,
+           total integer not null default 0,
+           maj_le timestamptz not null default now()
+         )`
+      )
+      .then(() => undefined)
+      .catch((e) => { tableJaimesPromesse = null; throw e; });
+  }
+  return tableJaimesPromesse;
+}
+
+/* « photo:images/galerie/studio-01.webp » ou « souvenir:<uuid> » */
+const CIBLE_VALIDE = /^[a-z0-9][a-z0-9:./_-]{0,119}$/i;
+
+/* 60 gestes par minute et par adresse : un clic ne devient pas une crue. */
+const gestesJaimes = new Map<string, { n: number; debut: number }>();
+function limiteJaimes(cle: string): boolean {
+  const maintenant = Date.now();
+  if (gestesJaimes.size > 4000) {
+    for (const [k, v] of gestesJaimes) if (maintenant - v.debut > 60000) gestesJaimes.delete(k);
+  }
+  const t = gestesJaimes.get(cle);
+  if (!t || maintenant - t.debut > 60000) {
+    gestesJaimes.set(cle, { n: 1, debut: maintenant });
+    return true;
+  }
+  t.n += 1;
+  return t.n <= 60;
+}
+
+app.get("/jaimes", async (c) => {
+  await tableJaimes();
+  const r = await pool.query(`select cible, total from jaimes`);
+  const compteurs: Record<string, number> = {};
+  for (const ligne of r.rows) compteurs[ligne.cible] = Number(ligne.total) || 0;
+  return c.json(compteurs, 200, { "Cache-Control": "public, max-age=30" });
+});
+
+app.post("/jaimes", async (c) => {
+  await tableJaimes();
+  if (!limiteJaimes(ipDe(c))) {
+    return c.json({ erreur: "Trop de gestes d'affilée — réessayez dans une minute." }, 429);
+  }
+  let entree: any;
+  try { entree = await c.req.json(); }
+  catch { return c.json({ erreur: "Données illisibles." }, 400); }
+
+  const cible = String(entree?.cible || "");
+  if (!CIBLE_VALIDE.test(cible)) return c.json({ erreur: "Cible invalide." }, 400);
+  const retirer = entree?.action === "retirer";
+
+  if (retirer) {
+    const r = await pool.query(
+      `update jaimes set total = greatest(total - 1, 0), maj_le = now()
+        where cible = $1 returning total`,
+      [cible]
+    );
+    const total = r.rows.length ? Number(r.rows[0].total) : 0;
+    /* retombé à zéro : la ligne disparaît (rien ne subsiste de
+       ce que plus personne n'a aimé) */
+    if (r.rows.length && total === 0) {
+      await pool.query(`delete from jaimes where cible = $1 and total = 0`, [cible]);
+    }
+    return c.json({ ok: true, cible, total },
+      200, { "Cache-Control": "no-store" });
+  }
+
+  const r = await pool.query(
+    `insert into jaimes (cible, total) values ($1, 1)
+     on conflict (cible) do update set total = jaimes.total + 1, maj_le = now()
+     returning total`,
+    [cible]
+  );
+  return c.json({ ok: true, cible, total: Number(r.rows[0].total) },
+    200, { "Cache-Control": "no-store" });
+});
+
+/* ============ NOTIFICATIONS (Web Push) ============
+   L'invité s'abonne une fois depuis son téléphone ; ensuite les
+   mariés publient un souvenir et le téléphone sonne, même si le
+   site n'est pas ouvert. Les clés VAPID vivent dans l'environnement
+   de la fonction (déployées depuis .env, jamais publiées). */
+const VAPID_CLE_PUBLIQUE = process.env.VAPID_PUBLIC_KEY || "";
+const VAPID_CLE_PRIVEE = process.env.VAPID_PRIVATE_KEY || "";
+const VAPID_SUJET = process.env.VAPID_SUBJECT || "mailto:josiane.armand.album@gmail.com";
+let pushPret = false;
+if (VAPID_CLE_PUBLIQUE && VAPID_CLE_PRIVEE) {
+  try {
+    webpush.setVapidDetails(VAPID_SUJET, VAPID_CLE_PUBLIQUE, VAPID_CLE_PRIVEE);
+    pushPret = true;
+  } catch {
+    pushPret = false;
+  }
+}
+
+let tablePushPromesse: Promise<void> | null = null;
+function tablePush(): Promise<void> {
+  if (!tablePushPromesse) {
+    tablePushPromesse = pool
+      .query(
+        `create table if not exists push_abonnements (
+           endpoint text primary key,
+           cle_p256dh text not null,
+           cle_auth text not null,
+           appareil text,
+           cree_le timestamptz not null default now()
+         )`
+      )
+      .then(() => undefined)
+      .catch((e) => { tablePushPromesse = null; throw e; });
+  }
+  return tablePushPromesse;
+}
+
+const abonnesIps = new Map<string, { n: number; debut: number }>();
+function limiteAbonnement(cle: string): boolean {
+  const maintenant = Date.now();
+  const t = abonnesIps.get(cle);
+  if (!t || maintenant - t.debut > 60000) {
+    abonnesIps.set(cle, { n: 1, debut: maintenant });
+    return true;
+  }
+  t.n += 1;
+  return t.n <= 20;
+}
+
+app.get("/notifications/cle", (c) =>
+  c.json({ cle: pushPret ? VAPID_CLE_PUBLIQUE : null, actif: pushPret },
+    200, { "Cache-Control": "public, max-age=3600" })
+);
+
+app.post("/notifications/abonnement", async (c) => {
+  await tablePush();
+  if (!limiteAbonnement(ipDe(c))) {
+    return c.json({ erreur: "Trop de demandes d'abonnement — réessayez dans une minute." }, 429);
+  }
+  let entree: any;
+  try { entree = await c.req.json(); }
+  catch { return c.json({ erreur: "Données illisibles." }, 400); }
+
+  const endpoint = String(entree?.endpoint || "");
+  const p256dh = String(entree?.keys?.p256dh || "");
+  const auth = String(entree?.keys?.auth || "");
+  const retirer = entree?.retirer === true;
+
+  if (!/^https:\/\//.test(endpoint) || endpoint.length > 512) {
+    return c.json({ erreur: "Abonnement invalide." }, 400);
+  }
+  if (retirer) {
+    await pool.query(`delete from push_abonnements where endpoint = $1`, [endpoint]);
+    return c.json({ ok: true, abonne: false });
+  }
+  if (!pushPret) return c.json({ erreur: "Les notifications ne sont pas encore configurées." }, 503);
+  if (!/^[A-Za-z0-9_-]{40,200}$/.test(p256dh) || !/^[A-Za-z0-9_-]{16,100}$/.test(auth)) {
+    return c.json({ erreur: "Abonnement invalide." }, 400);
+  }
+  const appareil = String(entree?.appareil || "").slice(0, 80);
+  await pool.query(
+    `insert into push_abonnements (endpoint, cle_p256dh, cle_auth, appareil)
+     values ($1, $2, $3, $4)
+     on conflict (endpoint) do update
+       set cle_p256dh = excluded.cle_p256dh,
+           cle_auth = excluded.cle_auth,
+           appareil = excluded.appareil`,
+    [endpoint, p256dh, auth, appareil]
+  );
+  return c.json({ ok: true, abonne: true }, 201, { "Cache-Control": "no-store" });
+});
+
+/* Envoie la même notification à tous les abonnés. Les abonnements
+   morts (404/410) sont retirés de la base au passage. */
+async function prevenirAbonnes(titre: string, message: string, url: string) {
+  if (!pushPret) return { envoyes: 0, erreurs: 0, total: 0, saute: "notifications non configurées" };
+  await tablePush();
+  const r = await pool.query(`select endpoint, cle_p256dh, cle_auth from push_abonnements`);
+  const payload = JSON.stringify({ titre, message, url });
+  let envoyes = 0;
+  let erreurs = 0;
+  const morts: string[] = [];
+
+  await Promise.all(
+    r.rows.map(async (row) => {
+      try {
+        await webpush.sendNotification(
+          { endpoint: row.endpoint, keys: { p256dh: row.cle_p256dh, auth: row.cle_auth } },
+          payload
+        );
+        envoyes += 1;
+      } catch (e: any) {
+        erreurs += 1;
+        const statut = e?.statusCode;
+        if (statut === 404 || statut === 410 || statut === 400) morts.push(row.endpoint);
+      }
+    })
+  );
+
+  if (morts.length) {
+    await pool.query(`delete from push_abonnements where endpoint = any($1::text[])`, [morts]);
+  }
+  return { envoyes, erreurs, total: r.rows.length };
+}
 
 /* ============ Santé ============ */
 app.get("/", (c) => c.text("API des souvenirs — Bosseno Josiane & Olakiba Armand ♥"));

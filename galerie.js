@@ -47,7 +47,7 @@ window.REGLAGES = {
   mariage: 'Bosseno Josiane et Olakiba Armand',
 
   /* Bouton d'installation Android (activer dans l'administration puis exporter ce fichier) */
-  installationApp: false,
+  installationApp: true,
 
   /* LIVRE DES SOUVENIRS — WebP optimisés chargés directement.
      En cas d'absence, livre.js reprend automatiquement le JPG de repli. */

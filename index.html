@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=premium-blanc-or-20261201">
+<link rel="stylesheet" href="style.css?v=premium-blanc-or-20261210">
 </head>
 <body>
 
@@ -50,6 +50,7 @@
   </button>
   <ul id="menu-liens">
     <li><a href="#accueil">Accueil</a></li>
+    <li><a href="#fil">Nouveautés</a></li>
     <li><a href="#histoire">Notre histoire</a></li>
     <li><a href="#portraits">Les mariés</a></li>
     <li><a href="#galerie">Galerie</a></li>
@@ -94,8 +95,8 @@
        ========================================================== -->
   <section id="compte-a-rebours">
     <div class="contour">
-      <p class="surtitre">Chaque jour nous rapproche de notre promesse</p>
-      <h2>Compte à rebours</h2>
+      <p class="surtitre" id="cb-surtitre">Chaque jour nous rapproche de notre promesse</p>
+      <h2 id="cb-titre">Compte à rebours</h2>
       <div class="griffe-horloge" id="griffe-horloge">
         <div class="case-horloge"><span class="nombre" id="cb-jours">00</span><span class="mot">Jours</span></div>
         <div class="case-horloge"><span class="nombre" id="cb-heures">00</span><span class="mot">Heures</span></div>
@@ -103,6 +104,35 @@
         <div class="case-horloge"><span class="nombre" id="cb-secondes">00</span><span class="mot">Secondes</span></div>
       </div>
       <p id="cb-message" hidden></p>
+      <div id="cb-remerciement" hidden>
+        <div class="remerciement-liens">
+          <a href="#galerie">Revoir les photos <span aria-hidden="true">&#8594;</span></a>
+          <a href="#souvenirs">Déposer vos souvenirs <span aria-hidden="true">&#8594;</span></a>
+          <a href="#livre-or">Signer le livre d'or <span aria-hidden="true">&#8594;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       NOUVEAUTÉS (fil des dernières arrivées)
+       ========================================================== -->
+  <section id="fil" class="zone">
+    <div class="contour">
+      <div class="centre">
+        <p class="surtitre">Revenez nous voir</p>
+        <h2 class="titre">Nouveautés</h2>
+        <p class="sous-titre">Les dernières photos rangées dans l'album et les souvenirs que vous nous confiez, du plus récent au plus ancien.</p>
+        <div class="separateur">&#9829;</div>
+      </div>
+
+      <div class="fil-abonnement">
+        <button type="button" id="fil-notif" class="fil-bouton">&#128276; Recevoir les nouveautés sur mon téléphone</button>
+        <p class="fil-note" id="fil-notif-note" role="status" aria-live="polite"></p>
+      </div>
+
+      <ol class="fil-liste" id="fil-liste"></ol>
+      <p class="fil-vide" id="fil-vide" hidden>Les prochaines nouveautés paraîtront ici : revenez nous voir très vite.</p>
     </div>
   </section>
 
@@ -139,6 +169,13 @@
           <p class="texte-moment">Église Seigneur Jésus-Christ, Brazzaville.</p>
           <a class="lien-localisation" href="https://www.google.com/maps/search/?api=1&amp;query=%C3%89glise%20Seigneur%20J%C3%A9sus-Christ%2C%20Brazzaville%2C%20Congo" target="_blank" rel="noopener noreferrer" aria-label="Rechercher l’Église Seigneur Jésus-Christ sur Google Maps">&#128205; Rechercher l’église dans Google Maps</a>
         </article>
+      </div>
+
+      <div class="actions-mariage" role="group" aria-label="Ajouter le mariage à votre agenda ou inviter vos proches">
+        <button type="button" id="action-agenda" class="action-mariage">&#128197; Ajouter à mon agenda (.ics)</button>
+        <a id="action-whatsapp" class="action-mariage" href="https://wa.me/?text=Nous%20serions%20heureux%20de%20vous%20voir%20les%2010%20et%2012%20d%C3%A9cembre%202026%20%C3%A0%20Brazzaville%20%21" target="_blank" rel="noopener noreferrer">&#128172; Partager sur WhatsApp</a>
+        <button type="button" id="action-partager" class="action-mariage">&#128228; Partager l'invitation</button>
+        <p class="action-note" id="action-note" role="status" aria-live="polite"></p>
       </div>
     </div>
   </section>
@@ -216,13 +253,32 @@
         <button type="button" id="cherche-effacer" title="Effacer la recherche" aria-label="Effacer la recherche" hidden>&#10005;</button>
       </div>
       <div class="filtres" id="filtres" role="group" aria-label="Filtrer les photos par catégorie"></div>
-      <button id="bouton-film" type="button" class="bouton-film" title="Crée automatiquement un petit film des souvenirs affichés">&#127916; Créer le film des souvenirs</button>
+      <div class="barre-galerie">
+        <button id="bouton-film" type="button" class="bouton-film" title="Crée automatiquement un petit film des souvenirs affichés">&#127916; Créer le film des souvenirs</button>
+        <button id="bouton-zip" type="button" class="bouton-film" title="Télécharger en une seule fois toutes les photos affichées">&#11015;&#65038; Télécharger en ZIP</button>
+      </div>
+      <p class="note-zip" id="zip-note" role="status" aria-live="polite" hidden></p>
       <div class="grille-album" id="grille"></div>
       <div class="galerie-vide" id="galerie-vide" hidden>
         <div class="grand">&#128247;</div>
         <p id="galerie-vide-texte">Aucune photo n'est encore rangée dans cette catégorie.</p>
         <p id="galerie-vide-note" style="margin-top:12px">D'autres souvenirs arriveront très bientôt — revenez nous voir.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       LES ALBUMS (chaque catégorie, avec sa couverture)
+       ========================================================== -->
+  <section id="albums" class="zone">
+    <div class="contour">
+      <div class="centre">
+        <p class="surtitre">Classés par moments</p>
+        <h2 class="titre">Les albums</h2>
+        <p class="sous-titre">Ouvrez un album pour le parcourir dans la galerie, ou téléchargez-le en une seule fois.</p>
+        <div class="separateur">&#9829;</div>
+      </div>
+      <div class="grille-albums" id="albums-liste"><!-- rempli par script.js --></div>
     </div>
   </section>
 
@@ -326,6 +382,22 @@
   </section>
 
   <!-- ==========================================================
+       MUR DE MESSAGES (les mots laissés par vos proches)
+       ========================================================== -->
+  <section id="mur-messages" class="zone">
+    <div class="contour">
+      <div class="centre">
+        <p class="surtitre">Des mots qui restent</p>
+        <h2 class="titre">Le mur de messages</h2>
+        <p class="sous-titre">Les petits mots déposés par vos proches, affichés comme sur un mur de fête.</p>
+        <div class="separateur">&#9829;</div>
+      </div>
+      <div class="mur" id="mur-liste"><!-- rempli par script.js --></div>
+      <p class="mur-vide" id="mur-vide" hidden>Les premiers mots arriveront ici dès que Josiane et Armand les auront lus et acceptés.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================================
        LIVRE D'OR
        ========================================================== -->
   <section id="livre-or" class="zone">
@@ -387,6 +459,7 @@
     <button id="vision-fermer" type="button" title="Fermer (Échap)" aria-label="Fermer">&#10005;</button>
     <img class="vision-photo" id="vision-image" alt="">
     <p class="vision-legende" id="vision-legende"></p>
+    <div class="vision-jaime" id="vision-jaime" hidden></div>
     <p class="vision-compteur" id="vision-compteur"></p>
     <button class="vision-bouton vision-precedent" id="vision-precedent" type="button" title="Photo précédente" aria-label="Photo précédente">&#10094;</button>
     <button class="vision-bouton vision-suivant" id="vision-suivant" type="button" title="Photo suivante" aria-label="Photo suivante">&#10095;</button>
@@ -509,6 +582,7 @@
 </script>
 <script src="site-content.js"></script>
 <script src="intelligence.js"></script>
+<script src="jaimes.js"></script>
 <script src="souvenirs.js"></script>
 <script src="tailles-images.js"></script>
 <script src="script.js"></script>

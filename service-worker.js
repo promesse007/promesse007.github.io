@@ -1,14 +1,15 @@
 /* Cache léger du cœur de l'application. Les photos et vidéos restent en ligne. */
 'use strict';
 
-var CACHE_NAME = 'album-josiane-armand-v12';
+var CACHE_NAME = 'album-josiane-armand-v13';
 var APP_FILES = [
   './',
   './index.html',
-  './style.css?v=premium-blanc-or-20261201',
+  './style.css?v=premium-blanc-or-20261210',
   './galerie.js',
   './site-content.js',
   './intelligence.js',
+  './jaimes.js',
   './souvenirs.js',
   './script.js',
   './manifest.webmanifest',
@@ -73,4 +74,53 @@ self.addEventListener('fetch', function (event) {
   }).catch(function () {
     return caches.match(request);
   }));
+});
+
+/* ---------- Notifications (Web Push) ----------
+   Le serveur envoie un petit message JSON ; on l'affiche en
+   notification système. Un clic ouvre l'album à la bonne section. */
+function urlVersOuvrir(donnees) {
+  var url = (donnees && donnees.url) || '';
+  if (!url) return './index.html';
+  if (url.charAt(0) === '#') return './index.html' + url;
+  return url;
+}
+
+self.addEventListener('push', function (event) {
+  var titre = 'Nouveauté dans l\u2019album';
+  var message = '';
+  var url = './index.html';
+
+  if (event.data) {
+    try {
+      var donnees = event.data.json();
+      if (donnees.titre) titre = String(donnees.titre);
+      if (donnees.message) message = String(donnees.message);
+      url = urlVersOuvrir(donnees);
+    } catch (e) {
+      message = event.data.text();
+    }
+  }
+
+  event.waitUntil(self.registration.showNotification(titre, {
+    body: message,
+    icon: './icons/app-192.png',
+    badge: './icons/app-192.png',
+    lang: 'fr',
+    data: { url: url }
+  }));
+});
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close();
+  var url = urlVersOuvrir(event.notification.data);
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (liste) {
+      for (var i = 0; i < liste.length; i++) {
+        if ('focus' in liste[i]) return liste[i].focus();
+      }
+      if (clients.openWindow) return clients.openWindow(url);
+      return undefined;
+    })
+  );
 });

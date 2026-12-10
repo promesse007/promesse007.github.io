@@ -366,26 +366,46 @@
   }, { passive: true });
 
   /* ==========================================================
-     5. COMPTE À REBOURS
+     5. COMPTE À REBOURS → REMERCIEMENT
+     ----------------------------------------------------------
+     Tant que la cérémonie n'a pas eu lieu : les quatre compteurs.
+     Une fois le grand jour passé, la section devient un remerciement
+     avec les trois chemins pour revivre la fête. La date est relue
+     à chaque tic : un réglage changé s'applique sans recharger.
      ========================================================== */
   (function compteARebours() {
-    var cible = new Date(REG.dateMariage || '2026-12-12T10:00:00').getTime();
     var j = $('#cb-jours'), h = $('#cb-heures'), m = $('#cb-minutes'), s = $('#cb-secondes');
     if (!j || !h || !m || !s) return;
+    var dejaPasse = false;
+
+    function cible() {
+      return new Date(REG.dateMariage || '2026-12-12T10:00:00').getTime();
+    }
     function deux(n) { return (n < 10 ? '0' : '') + n; }
+
+    function remerciement() {
+      if (dejaPasse) return;
+      dejaPasse = true;
+      var g = $('#griffe-horloge'), msg = $('#cb-message');
+      var surtitre = $('#cb-surtitre'), titre = $('#cb-titre'), liens = $('#cb-remerciement');
+      if (g) g.hidden = true;
+      if (surtitre) surtitre.textContent = 'Un immense merci';
+      if (titre) titre.textContent = 'Merci d\u2019avoir été à nos côtés';
+      if (msg) {
+        msg.hidden = false;
+        msg.textContent = 'Le grand jour est passé — merci d\u2019avoir célébré avec nous. ' +
+          'Vos sourires, vos mots et vos photos restent gravés dans nos cœurs. \u2665';
+      }
+      if (liens) liens.hidden = false;
+    }
+
     function tic() {
-      var reste = Math.max(0, cible - Date.now());
+      var reste = cible() - Date.now();
+      if (reste <= 0) { remerciement(); return; }
       j.textContent = deux(Math.floor(reste / 86400000));
       h.textContent = deux(Math.floor((reste % 86400000) / 3600000));
       m.textContent = deux(Math.floor((reste % 3600000) / 60000));
       s.textContent = deux(Math.floor((reste % 60000) / 1000));
-      // si le grand jour est passé : message élégant, jamais de négatif
-      if (cible - Date.now() <= 0) {
-        var g = $('#griffe-horloge'), msg = $('#cb-message');
-        if (g) g.hidden = true;
-        if (msg) { msg.hidden = false; msg.textContent = 'Le grand jour est arrivé — que la fête commence ! \u2665'; }
-        return;
-      }
     }
     tic();
     setInterval(tic, 1000);
@@ -616,9 +636,15 @@
           legende: p.legende || (p.nom || 'Photo ajoutée')
         });
       });
-      if (!galerie.liste.length) return construireGalerie();
+      if (!galerie.liste.length) {
+        construireGalerie();
+        construireAlbums();
+        return;
+      }
       construireGalerie();
       dessinerFamille();
+      construireAlbums();
+      dessinerSouvenirs(window.SouvenirsPublies || []);
       observerApparitions();
     });
   }
@@ -844,6 +870,17 @@
     vis.image.alt = p.legende || nomCategorie(p.cat);
     vis.legende.textContent = p.legende || nomCategorie(p.cat);
     vis.compteur.textContent = (vis.index + 1) + ' / ' + source.length;
+
+    /* J'aime (Étape 3) : le bouton suit la photo affichée.
+       Les photos ajoutées depuis cet appareil vivent en mémoire
+       locale (data:) : elles n'ont pas de compteur partagé. */
+    var zoneJaime = $('#vision-jaime');
+    if (zoneJaime && window.Jaimes) {
+      var locale = p.src.indexOf('data:') === 0;
+      Jaimes.placer(zoneJaime, locale ? null : 'photo:' + p.src, p.legende || nomCategorie(p.cat));
+      zoneJaime.hidden = locale;
+    }
+
     vis.boite.classList.add('ouverte');
     document.body.style.overflow = 'hidden';
     vis.fermer.focus();
@@ -1863,13 +1900,793 @@
   }
 
   /* ==========================================================
-     13. DÉMARRAGE
+     13. NOUVEAUTÉS — le fil des dernières arrivées
+     ----------------------------------------------------------
+     Deux sources, deux rythmes : les souvenirs publiés (datés,
+     venant du serveur) et les dernières photos rangées dans
+     l'album. Le fil se rafraîchit tout seul pendant la visite.
+     ========================================================== */
+  var API = 'https://br-falling-lab-b9lsl3j6-souvenirs.compute.c-7.eu-central-1.aws.neon.tech';
+
+  function dateDeSouvenir(s) {
+    var iso = (s && (s.cree_le || s.date_prise)) || '';
+    if (!iso) return null;
+    var d = new Date(iso);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function jourMois(d) {
+    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  }
+
+  function dessinerFil(souvenirs) {
+    var liste = $('#fil-liste');
+    var vide = $('#fil-vide');
+    if (!liste) return;
+
+    var recents = (souvenirs || []).slice(0, 6);
+    var photos = galerie.liste.slice(-6).reverse();
+    liste.innerHTML = '';
+
+    if (!recents.length && !photos.length) {
+      if (vide) vide.hidden = false;
+      return;
+    }
+    if (vide) vide.hidden = true;
+
+    function groupe(titre) {
+      var li = document.createElement('li');
+      li.className = 'fil-groupe';
+      li.textContent = titre;
+      liste.appendChild(li);
+    }
+
+    /* --- les souvenirs déposés par vos proches --- */
+    if (recents.length) {
+      groupe('Les derniers souvenirs');
+      recents.forEach(function (s) {
+        var d = dateDeSouvenir(s);
+        var neuf = d && (Date.now() - d.getTime()) < 3 * 86400000;
+
+        var item = document.createElement('li');
+        item.className = 'fil-entree apparait';
+
+        var bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.className = 'fil-ouvrir';
+
+        if (s.photo_url) {
+          var img = document.createElement('img');
+          img.src = API + s.photo_url;
+          img.alt = s.legende || ('Souvenir de ' + (s.auteur || 'vos proches'));
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          bouton.appendChild(img);
+        } else {
+          var pastille = document.createElement('span');
+          pastille.className = 'fil-pastille';
+          pastille.setAttribute('aria-hidden', 'true');
+          pastille.textContent = '♥';
+          bouton.appendChild(pastille);
+        }
+
+        var texte = document.createElement('span');
+        texte.className = 'fil-texte';
+
+        var titre = document.createElement('span');
+        titre.className = 'fil-titre';
+        titre.textContent = (neuf ? 'Nouveau · ' : '') +
+          (s.type === 'texte' ? 'Un message de ' : 'Un souvenir de ') +
+          (s.auteur || 'vos proches');
+
+        var corps = document.createElement('span');
+        corps.className = 'fil-corps';
+        corps.textContent = s.legende || s.moment || 'Un souvenir confié aux mariés.';
+
+        var quand = document.createElement('span');
+        quand.className = 'fil-quand';
+        quand.textContent = d ? jourMois(d) : (s.moment || 'Récemment');
+
+        texte.appendChild(titre);
+        texte.appendChild(corps);
+        texte.appendChild(quand);
+        bouton.appendChild(texte);
+
+        bouton.addEventListener('click', function () {
+          var cible = s.type === 'texte' ? $('#mur-messages') : $('#souvenirs');
+          if (cible) cible.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        item.appendChild(bouton);
+        liste.appendChild(item);
+      });
+    }
+
+    /* --- les dernières photos rangées dans l'album --- */
+    if (photos.length) {
+      groupe('Les dernières photos de l\u2019album');
+      photos.forEach(function (p) {
+        var item = document.createElement('li');
+        item.className = 'fil-entree apparait';
+
+        var bouton = document.createElement('button');
+        bouton.type = 'button';
+        bouton.className = 'fil-ouvrir';
+
+        var img = document.createElement('img');
+        poserPhoto(img, p.src, { sizes: '76px' });
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        bouton.appendChild(img);
+
+        var texte = document.createElement('span');
+        texte.className = 'fil-texte';
+
+        var titre = document.createElement('span');
+        titre.className = 'fil-titre';
+        titre.textContent = nomCategorie(p.cat);
+
+        var corps = document.createElement('span');
+        corps.className = 'fil-corps';
+        corps.textContent = p.legende || 'Une photo de plus dans notre album.';
+
+        var quand = document.createElement('span');
+        quand.className = 'fil-quand';
+        quand.textContent = 'Cliquez pour l\u2019agrandir';
+
+        texte.appendChild(titre);
+        texte.appendChild(corps);
+        texte.appendChild(quand);
+        bouton.appendChild(texte);
+
+        bouton.addEventListener('click', function () {
+          var i = galerie.liste.indexOf(p);
+          if (i >= 0) ouvrirVisionneuse(i, true);
+        });
+
+        item.appendChild(bouton);
+        liste.appendChild(item);
+      });
+    }
+
+    observerApparitions();
+  }
+
+  /* ==========================================================
+     14. LES ALBUMS — une carte par catégorie, avec sa couverture
+     ========================================================== */
+  function selectionnerFiltre(cat) {
+    $$('#filtres .filtre').forEach(function (b) {
+      b.classList.toggle('actif', b.dataset.cat === cat);
+    });
+    appliquerFiltre(cat);
+  }
+
+  function ouvrirAlbum(cat) {
+    var champ = $('#cherche');
+    if (champ && champ.value) {
+      champ.value = '';
+      reactionRecherche('');
+    }
+    selectionnerFiltre(cat);
+    var section = $('#galerie');
+    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var bouton = $('#filtres .filtre[data-cat="' + cat + '"]');
+    if (bouton) setTimeout(function () { bouton.focus({ preventScroll: true }); }, 420);
+  }
+
+  function construireAlbums() {
+    var boite = $('#albums-liste');
+    if (!boite) return;
+    boite.innerHTML = '';
+
+    var comptes = {};
+    galerie.liste.forEach(function (p) { comptes[p.cat] = (comptes[p.cat] || 0) + 1; });
+
+    var entrees = [];
+    if (galerie.liste.length) {
+      entrees.push({ id: 'tout', nom: 'Tout l\u2019album', total: galerie.liste.length });
+    }
+    CATS.forEach(function (c) {
+      if (comptes[c.id]) entrees.push({ id: c.id, nom: c.nom, total: comptes[c.id] });
+    });
+
+    entrees.forEach(function (e) {
+      var carte = document.createElement('article');
+      carte.className = 'carte-album apparait';
+
+      var couverture = e.id === 'tout'
+        ? galerie.liste[0]
+        : galerie.liste.filter(function (p) { return p.cat === e.id; })[0];
+
+      var cadre = document.createElement('div');
+      cadre.className = 'album-couverture';
+      if (couverture) {
+        var img = document.createElement('img');
+        poserPhoto(img, couverture.src, { sizes: '(max-width: 680px) 92vw, 300px' });
+        img.alt = 'Couverture de l\u2019album ' + e.nom;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('error', function () { cadre.classList.add('sans-image'); });
+        cadre.appendChild(img);
+      } else {
+        cadre.classList.add('sans-image');
+      }
+
+      var corps = document.createElement('div');
+      corps.className = 'album-corps';
+
+      var titre = document.createElement('h3');
+      titre.textContent = e.nom;
+
+      var compte = document.createElement('p');
+      compte.className = 'album-compte';
+      compte.textContent = e.total + (e.total > 1 ? ' photos' : ' photo');
+
+      var ouvrir = document.createElement('button');
+      ouvrir.type = 'button';
+      ouvrir.className = 'album-ouvrir';
+      ouvrir.textContent = 'Ouvrir l\u2019album';
+      ouvrir.addEventListener('click', function () { ouvrirAlbum(e.id); });
+
+      corps.appendChild(titre);
+      corps.appendChild(compte);
+      corps.appendChild(ouvrir);
+      carte.appendChild(cadre);
+      carte.appendChild(corps);
+      boite.appendChild(carte);
+    });
+
+    observerApparitions();
+  }
+
+  /* ==========================================================
+     15. LE MUR DE MESSAGES — les mots laissés par vos proches
+     ========================================================== */
+  function dessinerMur(souvenirs) {
+    var boite = $('#mur-liste');
+    var vide = $('#mur-vide');
+    if (!boite) return;
+
+    var messages = (souvenirs || []).filter(function (s) { return s.type === 'texte'; });
+    boite.innerHTML = '';
+
+    if (!messages.length) {
+      boite.hidden = true;
+      if (vide) vide.hidden = false;
+      return;
+    }
+    boite.hidden = false;
+    if (vide) vide.hidden = true;
+
+    messages.forEach(function (s) {
+      var carte = document.createElement('article');
+      carte.className = 'mur-message apparait';
+
+      var mot = document.createElement('p');
+      mot.className = 'mur-texte';
+      mot.textContent = '« ' + (s.legende || s.moment || 'Un mot pour vous.') + ' »';
+
+      var qui = document.createElement('p');
+      qui.className = 'mur-auteur';
+      var details = [s.auteur || 'Un proche'];
+      if (s.moment) details.push(s.moment);
+      if (s.date_prise) details.push(jourMois(new Date(s.date_prise + 'T00:00:00')));
+      qui.textContent = details.join(' · ');
+
+      carte.appendChild(mot);
+      carte.appendChild(qui);
+
+      var pied = document.createElement('div');
+      pied.className = 'mur-pied';
+      carte.appendChild(pied);
+
+      if (window.Jaimes && s.id) {
+        Jaimes.poser('souvenir:' + s.id, pied, (s.legende || '').slice(0, 40));
+      }
+
+      boite.appendChild(carte);
+    });
+
+    observerApparitions();
+  }
+
+  /* Les deux sections partagent la même lecture : celle de
+     souvenirs.js, qui affiche aussi la grille des souvenirs. */
+  var souvenirsConnus = null;
+  var derniereSignature = null;
+
+  function dessinerSouvenirs(souvenirs) {
+    var liste = souvenirs || [];
+
+    /* Rien n'a bougé (un rafraîchissement sur minute, par
+       exemple) : on ne touche pas à ce que l'invité est en train
+       de lire. */
+    var signature = liste.map(function (s) { return s.id; }).join(',') + '#' + galerie.liste.length;
+    if (signature === derniereSignature) return;
+    derniereSignature = signature;
+
+    dessinerFil(liste);
+    dessinerMur(liste);
+
+    if (souvenirsConnus === null) {
+      /* premier remplissage : on pose la base sans crier « nouveau » */
+      if (liste.length) {
+        souvenirsConnus = {};
+        liste.forEach(function (s) { souvenirsConnus[s.id] = true; });
+      }
+      return;
+    }
+    var neufs = liste.filter(function (s) { return !souvenirsConnus[s.id]; });
+    if (neufs.length) {
+      neufs.forEach(function (s) { souvenirsConnus[s.id] = true; });
+      floater('Un nouveau souvenir vient d\u2019arriver \u2665 — ' +
+        (neufs[0].auteur || 'vos proches') + ' vient de nous en confier un.', 7000);
+    }
+  }
+
+  function rafraichirSouvenirs() {
+    if (window.SouvenirsRafraichir) {
+      window.SouvenirsRafraichir();
+      return;
+    }
+    window.fetch(API + '/souvenirs')
+      .then(function (r) {
+        if (!r.ok) throw new Error('réponse ' + r.status);
+        return r.json();
+      })
+      .then(function (liste) {
+        window.SouvenirsPublies = liste;
+        dessinerSouvenirs(liste);
+      })
+      .catch(function () {
+        if (!window.SouvenirsPublies) dessinerSouvenirs([]);
+      });
+  }
+
+  document.addEventListener('souvenirs:maj', function () {
+    dessinerSouvenirs(window.SouvenirsPublies || []);
+  });
+
+  /* ==========================================================
+     16. AGENDA (.ics) ET PARTAGE (WhatsApp, partage du système)
+     ========================================================== */
+  /* L'heure de Brazzaville est l'UTC+1 toute l'année : on écrit
+     les rendez-vous en UTC pour qu'ils tombent juste partout. */
+  function brazzaville(annee, mois, jour, heure, minute) {
+    return new Date(Date.UTC(annee, mois - 1, jour, heure - 1, minute || 0));
+  }
+
+  function horodatageICS(d) {
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getUTCFullYear() + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + 'T' +
+      p(d.getUTCHours()) + p(d.getUTCMinutes()) + '00Z';
+  }
+
+  function echapperICS(v) {
+    return String(v)
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  function evenementsAgenda() {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(REG.dateMariage || '');
+    var civil = m
+      ? brazzaville(+m[1], +m[2], +m[3], +m[4], +m[5])
+      : brazzaville(2026, 12, 12, 10, 0);
+
+    return [
+      {
+        uid: 'dot-2026-12-10@album-josiane-armand',
+        debut: brazzaville(2026, 12, 10, 10, 0),
+        fin: brazzaville(2026, 12, 10, 13, 0),
+        titre: 'La dot de Josiane et Armand',
+        lieu: 'Espace Dongou Zidane, arrêt Deuxième Terre Jaune, Kintélé, Brazzaville, Congo',
+        texte: 'La dot réunit nos familles à 10 h. Nous serions heureux de vous y voir.'
+      },
+      {
+        uid: 'civil-2026-12-12@album-josiane-armand',
+        debut: civil,
+        fin: new Date(civil.getTime() + 3600000),
+        titre: 'Mariage civil de Josiane et Armand',
+        lieu: 'Mairie de Talangaï, Brazzaville, Congo',
+        texte: 'Célébration du mariage civil à 10 h, en présence de nos proches.'
+      },
+      {
+        uid: 'benediction-2026-12-12@album-josiane-armand',
+        debut: brazzaville(2026, 12, 12, 12, 0),
+        fin: brazzaville(2026, 12, 12, 14, 0),
+        titre: 'Bénédiction nuptiale de Josiane et Armand',
+        lieu: 'Église Seigneur Jésus-Christ, Brazzaville, Congo',
+        texte: 'La bénédiction nuptiale aura lieu à 12 h. Venez bénir notre promesse.'
+      }
+    ];
+  }
+
+  function fabriquerICS() {
+    var lignes = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Album Josiane et Armand//FR',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:Mariage de Josiane et Armand',
+      'X-WR-TIMEZONE:America/Luanda'
+    ];
+    var maintenant = new Date();
+    evenementsAgenda().forEach(function (e) {
+      lignes = lignes.concat([
+        'BEGIN:VEVENT',
+        'UID:' + e.uid,
+        'DTSTAMP:' + horodatageICS(maintenant),
+        'DTSTART:' + horodatageICS(e.debut),
+        'DTEND:' + horodatageICS(e.fin),
+        'SUMMARY:' + echapperICS(e.titre),
+        'LOCATION:' + echapperICS(e.lieu),
+        'DESCRIPTION:' + echapperICS(e.texte),
+        'END:VEVENT'
+      ]);
+    });
+    lignes.push('END:VCALENDAR');
+    return lignes.join('\r\n') + '\r\n';
+  }
+
+  function telecharger(nom, contenu, type) {
+    var blob = new Blob([contenu], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nom;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
+  }
+
+  (function agendaEtPartage() {
+    var note = $('#action-note');
+    function dire(t) { if (note) note.textContent = t; }
+
+    var agenda = $('#action-agenda');
+    if (agenda) {
+      agenda.addEventListener('click', function () {
+        try {
+          telecharger('mariage-josiane-armand.ics', fabriquerICS(), 'text/calendar;charset=utf-8');
+          dire('Le fichier d\u2019agenda est téléchargé : ouvrez-le pour ajouter les trois rendez-vous.');
+        } catch (e) {
+          dire('L\u2019agenda n\u2019a pas pu être fabriqué sur ce navigateur.');
+        }
+      });
+    }
+
+    var lien = $('#action-whatsapp');
+    if (lien) {
+      var message = 'Vous êtes invités au mariage de Josiane et Armand — 10 & 12 décembre 2026 ' +
+        'à Brazzaville (Kintélé & Talangaï). ' + location.href.split('#')[0];
+      lien.href = 'https://wa.me/?text=' + encodeURIComponent(message);
+    }
+
+    var partage = $('#action-partager');
+    if (partage) {
+      partage.addEventListener('click', function () {
+        var donnees = {
+          title: 'Mariage de Josiane et Armand',
+          text: '10 & 12 décembre 2026 à Brazzaville — notre album de mariage.',
+          url: location.href.split('#')[0]
+        };
+        if (navigator.share) {
+          navigator.share(donnees).then(function () {
+            dire('Merci d\u2019avoir partagé notre invitation \u2665');
+          }).catch(function () { /* annulé par l\u2019invité */ });
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(donnees.url).then(function () {
+            dire('Le lien de l\u2019invitation est copié : collez-le à vos proches.');
+          }).catch(function () {
+            dire('Copiez le lien depuis la barre d\u2019adresse du navigateur.');
+          });
+        } else {
+          dire('Copiez le lien depuis la barre d\u2019adresse du navigateur.');
+        }
+      });
+    }
+  })();
+
+  /* ==========================================================
+     17. TÉLÉCHARGEMENT EN ZIP (aucune bibliothèque externe)
+     ----------------------------------------------------------
+     Les photos sont déjà compressées : on écrit donc un ZIP
+     « stocké » — en-têtes et sommaire fabriqués à la main,
+     octet par octet, sans recomprimer deux fois le même fichier.
+     ========================================================== */
+  var TABLE_CRC = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(octets) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < octets.length; i++) {
+      c = TABLE_CRC[(c ^ octets[i]) & 0xFF] ^ (c >>> 8);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function nomDeFichier(photo, index, dejaVus) {
+    var src = photo.src || '';
+    var nom;
+    if (src.indexOf('data:') === 0) {
+      nom = 'photo-' + (index + 1) + '.jpg';
+    } else {
+      var morceau = src.split('?')[0].split('/').pop() || '';
+      var ext = (morceau.match(/\.([a-z0-9]+)$/) || [, 'jpg'])[1];
+      nom = (morceau.replace(/\.[a-z0-9]+$/i, '') || 'photo')
+        .replace(/[^a-z0-9_-]+/gi, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '')
+        .toLowerCase();
+      nom = (nom || 'photo') + '.' + String(ext).toLowerCase();
+    }
+    var base = nom, n = 2;
+    while (dejaVus[nom]) {
+      nom = base.replace(/(\.[^.]+)$/, '-' + n + '$1');
+      n++;
+    }
+    dejaVus[nom] = true;
+    return nom;
+  }
+
+  function fabriquerZip(fichiers) {
+    var morceaux = [];
+    var central = [];
+    var offset = 0;
+    var d = new Date();
+    var heure = ((d.getHours() & 0x1F) << 11) | ((d.getMinutes() & 0x3F) << 5) | ((d.getSeconds() / 2) & 0x1F);
+    var jour = (((d.getFullYear() - 1980) & 0x7F) << 9) | (((d.getMonth() + 1) & 0x0F) << 5) | (d.getDate() & 0x1F);
+
+    fichiers.forEach(function (f) {
+      var nom = new TextEncoder().encode(f.nom);
+      var donnees = f.octets;
+      var crc = crc32(donnees);
+
+      var entete = new Uint8Array(30 + nom.length);
+      var v = new DataView(entete.buffer);
+      v.setUint32(0, 0x04034b50, true);   /* signature fichier local */
+      v.setUint16(4, 20, true);           /* version minimale */
+      v.setUint16(6, 0x0800, true);       /* noms en UTF-8 */
+      v.setUint16(8, 0, true);            /* méthode : stockage */
+      v.setUint16(10, heure, true);
+      v.setUint16(12, jour, true);
+      v.setUint32(14, crc, true);
+      v.setUint32(18, donnees.length, true);
+      v.setUint32(22, donnees.length, true);
+      v.setUint16(26, nom.length, true);
+      v.setUint16(28, 0, true);
+      entete.set(nom, 30);
+      morceaux.push(entete, donnees);
+
+      var c = new Uint8Array(46 + nom.length);
+      var vc = new DataView(c.buffer);
+      vc.setUint32(0, 0x02014b50, true);  /* signature sommaire */
+      vc.setUint16(4, 20, true);
+      vc.setUint16(6, 20, true);
+      vc.setUint16(8, 0x0800, true);
+      vc.setUint16(10, 0, true);
+      vc.setUint16(12, heure, true);
+      vc.setUint16(14, jour, true);
+      vc.setUint32(16, crc, true);
+      vc.setUint32(20, donnees.length, true);
+      vc.setUint32(24, donnees.length, true);
+      vc.setUint16(28, nom.length, true);
+      vc.setUint32(42, offset, true);     /* place de l'en-tête local */
+      c.set(nom, 46);
+      central.push(c);
+
+      offset += entete.length + donnees.length;
+    });
+
+    var tailleCentral = central.reduce(function (s, x) { return s + x.length; }, 0);
+    var fin = new Uint8Array(22);
+    var vf = new DataView(fin.buffer);
+    vf.setUint32(0, 0x06054b50, true);    /* fin de fichier */
+    vf.setUint16(8, fichiers.length, true);
+    vf.setUint16(10, fichiers.length, true);
+    vf.setUint32(12, tailleCentral, true);
+    vf.setUint32(16, offset, true);
+
+    return new Blob(morceaux.concat(central, [fin]), { type: 'application/zip' });
+  }
+
+  (function telechargementZip() {
+    var bouton = $('#bouton-zip');
+    var note = $('#zip-note');
+    if (!bouton) return;
+    var texteDepart = bouton.textContent;
+    var enCours = false;
+
+    function dire(t) {
+      if (note) { note.hidden = false; note.textContent = t; }
+    }
+
+    bouton.addEventListener('click', function () {
+      if (enCours) return;
+      var photos = (galerie.affichees || []).slice();
+      if (!photos.length) {
+        dire('Aucune photo à télécharger pour l instant : changez de catégorie d abord.');
+        return;
+      }
+      enCours = true;
+      bouton.disabled = true;
+      bouton.textContent = 'Préparation\u2026';
+
+      var fichiers = [];
+      var dejaVus = {};
+      var i = 0;
+
+      function suite() {
+        if (i >= photos.length) {
+          var blob;
+          try {
+            blob = fabriquerZip(fichiers);
+          } catch (e) {
+            dire('Le fichier ZIP n a pas pu être fabriqué sur ce navigateur.');
+            enCours = false;
+            bouton.disabled = false;
+            bouton.textContent = texteDepart;
+            return;
+          }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'album-josiane-armand-' + fichiers.length + '-photos.zip';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
+
+          dire(fichiers.length + ' photo(s) rangée(s) dans le fichier ZIP\u2002— ' +
+            'il se trouve dans vos téléchargements.');
+          enCours = false;
+          bouton.disabled = false;
+          bouton.textContent = texteDepart;
+          return;
+        }
+
+        var p = photos[i];
+        var nom = nomDeFichier(p, i, dejaVus);
+        dire('Préparation du ZIP : ' + (i + 1) + '/' + photos.length + '\u2026');
+
+        window.fetch(p.src)
+          .then(function (r) {
+            if (!r.ok) throw new Error('réponse ' + r.status);
+            return r.arrayBuffer();
+          })
+          .then(function (buf) {
+            fichiers.push({ nom: nom, octets: new Uint8Array(buf) });
+          })
+          .catch(function () { /* photo injoignable : on la saute */ })
+          .then(function () {
+            i++;
+            suite();
+          });
+      }
+
+      suite();
+    });
+  })();
+
+  /* ==========================================================
+     18. NOTIFICATIONS — prévenir les invités des nouveautés
+     ----------------------------------------------------------
+     Une seule autorisation, deux effets : le navigateur peut
+     afficher une notification même quand la page est fermée
+     (Web Push), et la page annonce les nouveautés au fil de
+     l eau pendant la visite.
+     ========================================================== */
+  function cleVersOctets(cle) {
+    var base = String(cle).replace(/-/g, '+').replace(/_/g, '/');
+    while (base.length % 4) base += '=';
+    var bin = atob(base);
+    var octets = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) octets[i] = bin.charCodeAt(i);
+    return octets;
+  }
+
+  function abonnerAuxNotifications() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      return Promise.resolve(false);
+    }
+    return navigator.serviceWorker.register('./service-worker.js').then(function (reg) {
+      return window.fetch(API + '/notifications/cle')
+        .then(function (r) { return r.json(); })
+        .then(function (rep) {
+          if (!rep || !rep.cle) return false;
+          return reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: cleVersOctets(rep.cle)
+          }).then(function (abo) {
+            var json = abo.toJSON();
+            return window.fetch(API + '/notifications/abonnement', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                endpoint: json.endpoint,
+                keys: json.keys,
+                appareil: (navigator.userAgent || '').slice(0, 80)
+              })
+            }).then(function (r) { return r.ok; });
+          });
+        });
+    }).catch(function () { return false; });
+  }
+
+  (function notifications() {
+    var bouton = $('#fil-notif');
+    var note = $('#fil-notif-note');
+    if (!bouton) return;
+    function dire(t) { if (note) note.textContent = t; }
+
+    if (!('Notification' in window)) {
+      bouton.disabled = true;
+      bouton.textContent = '\u{1F514} Nouveautés affichées sur cette page';
+      dire('Votre navigateur ne sait pas afficher de notifications : les nouveautés restent visibles ici.');
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      bouton.disabled = true;
+      bouton.textContent = '\u{1F514} Nouveautés activées';
+      dire('Vous recevrez un message dès qu un nouveau souvenir sera publié.');
+      abonnerAuxNotifications();
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      bouton.disabled = true;
+      dire('Les notifications sont bloquées pour ce site : vous pourrez les réactiver dans les réglages du navigateur.');
+      return;
+    }
+
+    bouton.addEventListener('click', function () {
+      bouton.disabled = true;
+      Notification.requestPermission().then(function (permission) {
+        if (permission === 'granted') {
+          bouton.textContent = '\u{1F514} Nouveautés activées';
+          dire('C est noté : vous recevrez un message dès qu un souvenir sera publié.');
+          return abonnerAuxNotifications().then(function (ok) {
+            if (!ok) {
+              dire('Autorisation accordée, mais l abonnement n a pas pu se faire (connexion ?). Réessayez plus tard.');
+              bouton.disabled = false;
+            }
+          });
+        }
+        bouton.disabled = false;
+        dire('Pas de notification pour l instant : les nouveautés restent visibles sur cette page.');
+      });
+    });
+  })();
+
+  /* Le fil se rafraîchit tout seul, sans recharger la page. */
+  setInterval(function () {
+    if (document.visibilityState === 'visible') rafraichirSouvenirs();
+  }, 60000);
+
+  /* ==========================================================
+     19. DÉMARRAGE
      ========================================================== */
   initRecherche();
   initBoutonHaut();
   initReglages();
   rafraichirAlbum();
   initFilm();
+  rafraichirSouvenirs();   /* fil des nouveautés + mur de messages */
 
   } /* fin demarrer */
 

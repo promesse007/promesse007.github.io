@@ -19,6 +19,13 @@ export default defineConfig({
         // ∅ DEFINI DANS .env : empreinte PBKDF2 du mot de passe, vérifiée
         //    côté serveur (plus aucune empreinte publiée dans le site)
         ADMIN_MDP_PBKDF2: process.env.ADMIN_MDP_PBKDF2!,
+        // ∅ DEFINI DANS .env : clés VAPID des notifications (Web Push).
+        //    Elles signent les messages envoyés aux téléphones abonnés ;
+        //    la clé publique est lisible par tous, la privée ne quitte
+        //    jamais l'environnement de la fonction.
+        VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY!,
+        VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY!,
+        VAPID_SUBJECT: process.env.VAPID_SUBJECT || "mailto:josiane.armand.album@gmail.com",
       },
     },
   },

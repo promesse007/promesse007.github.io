@@ -4,7 +4,8 @@
     "@neon/functions": "^0.11.0",
     "@neondatabase/serverless": "^1.2.0",
     "hono": "^4.13.14",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "sharp": "^0.35.5"

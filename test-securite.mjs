@@ -117,6 +117,14 @@ for (const chemin of ['/admin/confirmations', '/admin/contenu', '/admin/session'
 }
 ok('toutes les routes /admin répondent 401 sans jeton');
 
+r = await appel('/admin/notifier', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ titre: 'x', message: 'y' })
+});
+if (r.status === 401) ok('POST /admin/notifier sans jeton -> 401');
+else fail('POST /admin/notifier sans jeton -> ' + r.status);
+
 r = await appel('/confirmations', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
