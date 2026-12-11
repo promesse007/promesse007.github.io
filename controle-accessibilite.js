@@ -74,7 +74,13 @@
     function poser(couleur, opacite) {
       var c = { r: couleur.r, g: couleur.g, b: couleur.b, a: couleur.a * opacite };
       if (c.a >= 0.999) { courant = { r: c.r, g: c.g, b: c.b, a: 1 }; candidats = []; }
-      else { courant = superposer(courant, c); }
+      else {
+        /* couche translucide : les fonds déjà relevés restent visibles à
+           travers elle — on les recompose tous avec cette couche, sinon on
+           mesurerait du texte contre un fond qu'elle recouvre déjà. */
+        candidats = candidats.map(function (x) { return superposer(x, c); });
+        courant = superposer(courant, c);
+      }
     }
     function poserArret(arr, opacite) {
       candidats.push(superposer(courant, { r: arr.r, g: arr.g, b: arr.b, a: arr.a * opacite }));
@@ -164,7 +170,12 @@
         }
 
         var op = parseFloat(cs.opacity);
-        if (op < 0.95 && op > 0) {
+        /* WCAG 1.4.3 : un composant inactif (désactivé) est exempté
+           de l'exigence de contraste — son état transitoire n'informe pas. */
+        var inactif = !!el.disabled;
+        if (inactif) {
+          /* rien : on ne mesure pas le contraste d'un bouton désactivé */
+        } else if (op < 0.95 && op > 0) {
           contrastes.push({ texte: texte.slice(0, 30), raison: 'opacité ' + op, ratio: null });
         } else {
           var fg = rgbDe(cs.color) || { r: 0, g: 0, b: 0, a: 1 };
@@ -207,11 +218,11 @@
 
     return {
       page: location.pathname,
-      textePetit: { nb: petitsTextes.length, details: petitsTextes.slice(0, 8) },
-      contraste: { nb: contrastes.length, details: contrastes.slice(0, 10) },
-      cibles: { nb: cibles.length, details: cibles.slice(0, 8) },
-      imagesSansAlt: { nb: imagesSansAlt.length, details: imagesSansAlt.slice(0, 5) },
-      boutonsSansNom: { nb: boutonsSansNom.length, details: boutonsSansNom.slice(0, 5) },
+      textePetit: { nb: petitsTextes.length, details: petitsTextes.slice(0, 30) },
+      contraste: { nb: contrastes.length, details: contrastes.slice(0, 50) },
+      cibles: { nb: cibles.length, details: cibles.slice(0, 30) },
+      imagesSansAlt: { nb: imagesSansAlt.length, details: imagesSansAlt.slice(0, 10) },
+      boutonsSansNom: { nb: boutonsSansNom.length, details: boutonsSansNom.slice(0, 10) },
       total: petitsTextes.length + contrastes.length + imagesSansAlt.length + boutonsSansNom.length
     };
   }

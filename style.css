@@ -217,7 +217,7 @@ h2.titre {
   transition: transform .3s ease, background .3s ease, color .3s ease;
 }
 #bouton-ouvrir:hover {
-  background: var(--dore); color: #fff;
+  background: var(--dore); color: var(--encre);
   border-color: var(--dore);
   transform: translateY(-3px);
 }
@@ -234,7 +234,7 @@ h2.titre {
   box-shadow: var(--ombre);
   transition: transform .3s ease, background .3s ease, color .3s ease;
 }
-#musique:hover { background: var(--dore); color: #fff; transform: scale(1.09); }
+#musique:hover { background: var(--dore); color: var(--encre); transform: scale(1.09); }
 #musique.actif { animation: tourne 4.5s linear infinite; }
 @keyframes tourne { to { transform: rotate(360deg); } }
 
@@ -252,7 +252,7 @@ h2.titre {
   transition: opacity .3s ease, transform .3s ease, background .3s ease, color .3s ease;
 }
 #bouton-haut.visible { opacity: 1; visibility: visible; transform: none; }
-#bouton-haut:hover { background: var(--dore); color: #fff; transform: scale(1.09); }
+#bouton-haut:hover { background: var(--dore); color: var(--encre); transform: scale(1.09); }
 
 /* ---------- Réglages : harmonie de couleurs ---------- */
 #reglages {
@@ -266,7 +266,7 @@ h2.titre {
   box-shadow: var(--ombre);
   transition: transform .3s ease, background .3s ease, color .3s ease;
 }
-#reglages:hover { background: var(--dore); color: #fff; transform: scale(1.09); }
+#reglages:hover { background: var(--dore); color: var(--encre); transform: scale(1.09); }
 
 #panneau-reglages {
   position: fixed; right: 16px; bottom: 142px; z-index: 90;
@@ -287,6 +287,7 @@ h2.titre {
 .reglages-liste { display: flex; flex-direction: column; gap: 9px; }
 .reglage-theme {
   display: flex; align-items: center; gap: 10px;
+  min-height: 44px;   /* cible tactile 44 px */
   padding: 10px 14px;
   border-radius: 12px;
   border: 1px solid rgba(201,162,39,.35);
@@ -319,15 +320,16 @@ h2.titre {
   font-size: .8rem; color: var(--texte-doux);
 }
 .reglages-choix input[type="color"] {
-  width: 46px; height: 34px; padding: 2px;
+  width: 46px; height: 44px; padding: 2px;   /* cible tactile 44 px */
   border: 1px solid rgba(201,162,39,.5); border-radius: 9px;
   background: var(--blanc); cursor: pointer;
 }
 .reglage-appli {
   display: block; width: 100%;
+  min-height: 44px;   /* cible tactile 44 px */
   padding: 10px 12px; margin-bottom: 8px;
   border: none; border-radius: 12px;
-  background: var(--dore); color: #fff;
+  background: var(--dore); color: var(--encre);
   font-family: var(--texte); font-size: .9rem; font-weight: 700;
   cursor: pointer;
   transition: filter .2s ease, transform .2s ease;
@@ -338,21 +340,22 @@ h2.titre {
   border: 1px solid rgba(201,162,39,.45); font-weight: 400;
 }
 #reglages-fermer {
-  position: absolute; top: 10px; right: 10px;
-  width: 32px; height: 32px; border-radius: 50%;
+  position: absolute; top: 8px; right: 8px;
+  width: 44px; height: 44px; border-radius: 50%;   /* cible tactile 44 px */
   border: none; background: transparent;
   color: var(--bordeaux); font-size: 1.05rem; cursor: pointer;
   transition: background .2s ease, color .2s ease;
 }
-#reglages-fermer:hover { background: var(--dore); color: #fff; }
+#reglages-fermer:hover { background: var(--dore); color: var(--encre); }
 
 /* ==========================================================
    NAVIGATION
    ========================================================== */
 #navigation {
   position: sticky; top: 0; z-index: 80;
-  background: rgba(251, 245, 236, .93);
-  backdrop-filter: blur(8px);
+  /* fond presque opaque : le flou derrière était invisible (7 % de transparence)
+     mais coûtait un passage de flou complet à chaque image — supprimé. */
+  background: rgba(251, 245, 236, .97);
   border-bottom: 1px solid rgba(201, 162, 39, .28);
 }
 #navigation ul {
@@ -476,7 +479,7 @@ h2.titre {
   box-shadow: var(--ombre);
   transition: transform .3s ease, background .3s ease, color .3s ease;
 }
-#bouton-decouvrir:hover { background: var(--dore); color: #fff; transform: translateY(-3px); }
+#bouton-decouvrir:hover { background: var(--dore); color: var(--encre); transform: translateY(-3px); }
 
 /* ==========================================================
    COMPTE À REBOURS
@@ -931,7 +934,7 @@ html[data-theme="noiretblanc"] .carte-souvenir img { filter: grayscale(1); }
   display: grid; place-items: center;
   cursor: pointer; transition: background .25s ease;
 }
-.vision-bouton:hover { background: var(--dore); color: #fff; }
+.vision-bouton:hover { background: var(--dore); color: var(--encre); }
 .vision-precedent { left: -6px; }
 .vision-suivant  { right: -6px; }
 #vision-fermer {
@@ -942,7 +945,7 @@ html[data-theme="noiretblanc"] .carte-souvenir img { filter: grayscale(1); }
   color: #F5E7D6; font-size: 1.2rem;
   cursor: pointer; transition: background .25s ease;
 }
-#vision-fermer:hover { background: var(--dore); color: #fff; }
+#vision-fermer:hover { background: var(--dore); color: var(--encre); }
 
 /* ==========================================================
    ANIMATIONS AU DÉFILEMENT
@@ -1042,7 +1045,7 @@ html[data-theme="noiretblanc"] .carte-souvenir img { filter: grayscale(1); }
   letter-spacing: .1em; text-transform: uppercase;
   cursor: pointer; transition: all .25s ease;
 }
-.filtre-ajout:hover { background: var(--dore); border-style: solid; color: #fff; }
+.filtre-ajout:hover { background: var(--dore); border-style: solid; color: var(--encre); }
 
 /* ---------- Bouton du film des souvenirs ---------- */
 .bouton-film {
@@ -1055,7 +1058,7 @@ html[data-theme="noiretblanc"] .carte-souvenir img { filter: grayscale(1); }
   letter-spacing: .16em; text-transform: uppercase;
   cursor: pointer; transition: all .25s ease;
 }
-.bouton-film:hover { background: var(--dore); color: #fff; }
+.bouton-film:hover { background: var(--dore); color: var(--encre); }
 
 /* ---------- Film des souvenirs (montage) ---------- */
 #film {
@@ -1085,15 +1088,31 @@ html[data-theme="noiretblanc"] .carte-souvenir img { filter: grayscale(1); }
   display: block; border-radius: 12px; background: #1C160E;
 }
 .film-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+/* touches principales du film (aucun style auparavant : boutons bruts du navigateur) */
+.vision-bouton-principal {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 11px 24px;   /* cible tactile 44 px */
+  border: none; border-radius: 40px; cursor: pointer;
+  background: linear-gradient(135deg, var(--bordeaux), var(--bordeaux-f));
+  color: #fff; font-family: var(--texte); font-size: .9rem; font-weight: 700;
+  letter-spacing: .04em;
+  transition: transform .2s ease, filter .2s ease;
+}
+.vision-bouton-principal:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.vision-bouton-principal.secondaire {
+  background: var(--beige); color: var(--bordeaux);
+  border: 1px solid rgba(201,162,39,.45); font-weight: 600;
+}
+.vision-bouton-principal:disabled { opacity: .55; cursor: wait; transform: none; }
 .film-note { font-size: .78rem; color: var(--texte-doux); margin-top: 14px; line-height: 1.6; }
 #film-fermer {
-  position: absolute; top: 12px; right: 14px;
-  width: 40px; height: 40px; border-radius: 50%;
+  position: absolute; top: 10px; right: 10px;
+  width: 44px; height: 44px; border-radius: 50%;   /* cible tactile 44 px */
   border: none; background: rgba(255,253,250,.12);
   color: var(--bordeaux); font-size: 1.1rem; cursor: pointer;
   transition: all .25s ease;
 }
-#film-fermer:hover { background: var(--dore); color: #fff; }
+#film-fermer:hover { background: var(--dore); color: var(--encre); }
 
 /* ---------- Agrandissement plein écran du film ---------- */
 .film-contenu:fullscreen {
@@ -1151,7 +1170,9 @@ img {
 
 /* ---------- Navigation premium ---------- */
 #navigation {
-  background: rgba(255, 252, 248, .88);
+  /* opaque : le flou derrière (supprimé pour la performance) n'était plus
+     nécessaire — la barre reste parfaitement lisible quand on défile. */
+  background: #FFFDF8;
   border-bottom: 1px solid rgba(200, 169, 107, .25);
 }
 .bouton-installation {
@@ -1207,7 +1228,7 @@ img {
 }
 #bouton-decouvrir:hover {
   background: linear-gradient(135deg, var(--dore), var(--or-doux));
-  color: #fff;
+  color: var(--encre);
 }
 #bouton-infos {
   display: inline-block; margin: 34px 0 0 12px;
@@ -1316,7 +1337,7 @@ button[type="submit"]:hover { filter: brightness(1.06); transform: translateY(-1
 /* ---------- Petites touches Sakura ---------- */
 .separateur { color: var(--bordeaux); }
 #musique, #reglages { color: var(--bordeaux); }
-#musique:hover, #reglages:hover { color: #fff; }
+#musique:hover, #reglages:hover { color: var(--encre); }
 #bouton-haut { color: var(--bordeaux); }
 .surtitre { letter-spacing: .3em; }
 
@@ -1474,7 +1495,7 @@ html[data-theme="bordeaux"] #accueil::after {
   letter-spacing: .12em; text-transform: uppercase;
   cursor: pointer; transition: all .25s ease;
 }
-.fil-bouton:hover:not(:disabled) { background: var(--dore); color: #fff; }
+.fil-bouton:hover:not(:disabled) { background: var(--dore); color: var(--encre); }
 .fil-bouton:disabled { opacity: .7; cursor: default; }
 .fil-bouton:focus-visible { outline: 2px solid var(--dore); outline-offset: 3px; }
 .fil-note {
@@ -1489,7 +1510,7 @@ html[data-theme="bordeaux"] #accueil::after {
 .fil-groupe {
   align-self: center;
   margin: 14px 0 2px;
-  font-family: var(--texte); font-size: .72rem; font-weight: 700;
+  font-family: var(--texte); font-size: .75rem; font-weight: 700;
   letter-spacing: .26em; text-transform: uppercase;
   color: var(--dore-texte);
 }
@@ -1522,7 +1543,7 @@ html[data-theme="bordeaux"] #accueil::after {
 }
 .fil-texte { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .fil-titre {
-  font-family: var(--texte); font-size: .74rem; font-weight: 700;
+  font-family: var(--texte); font-size: .75rem; font-weight: 700;
   letter-spacing: .14em; text-transform: uppercase;
   color: var(--dore-texte);
 }
@@ -1553,7 +1574,7 @@ html[data-theme="bordeaux"] #accueil::after {
   text-decoration: none; text-align: center;
   cursor: pointer; transition: all .25s ease;
 }
-.action-mariage:hover { background: var(--dore); color: #fff; }
+.action-mariage:hover { background: var(--dore); color: var(--encre); }
 .action-mariage:focus-visible { outline: 2px solid var(--dore); outline-offset: 3px; }
 .action-note {
   flex: 1 1 100%;
@@ -1576,7 +1597,7 @@ html[data-theme="bordeaux"] #accueil::after {
   color: var(--bordeaux); text-decoration: none;
   transition: all .25s ease;
 }
-.remerciement-liens a:hover { background: var(--dore); color: #fff; }
+.remerciement-liens a:hover { background: var(--dore); color: var(--encre); }
 .remerciement-liens a:focus-visible { outline: 2px solid var(--dore); outline-offset: 3px; }
 
 /* ---------- Les albums (une carte par catégorie) ---------- */
@@ -1627,11 +1648,11 @@ html[data-theme="bordeaux"] #accueil::after {
   min-height: 44px; padding: 10px 22px;
   border: 1px solid var(--dore); border-radius: 40px;
   background: transparent; color: var(--bordeaux);
-  font-family: var(--texte); font-size: .74rem; font-weight: 700;
+  font-family: var(--texte); font-size: .75rem; font-weight: 700;
   letter-spacing: .14em; text-transform: uppercase;
   cursor: pointer; transition: all .25s ease;
 }
-.album-ouvrir:hover { background: var(--dore); color: #fff; }
+.album-ouvrir:hover { background: var(--dore); color: var(--encre); }
 .album-ouvrir:focus-visible { outline: 2px solid var(--dore); outline-offset: 3px; }
 
 /* ---------- Mur de messages ---------- */
@@ -1664,7 +1685,7 @@ html[data-theme="bordeaux"] #accueil::after {
 }
 .mur-auteur {
   margin-top: 12px;
-  font-family: var(--texte); font-size: .72rem; font-weight: 700;
+  font-family: var(--texte); font-size: .75rem; font-weight: 700;
   letter-spacing: .16em; text-transform: uppercase;
   color: var(--dore-texte);
 }

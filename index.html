@@ -6,12 +6,26 @@
 <meta name="theme-color" content="#FFFDF8">
 <title>Bosseno Josiane &amp; Olakiba Armand — Souvenirs de notre mariage</title>
 <meta name="description" content="Album numérique du mariage de Bosseno Josiane et Olakiba Armand — les 10 et 12 décembre 2026 à Brazzaville (Kintélé, Talangaï), Congo.">
+<!-- Partage (Open Graph + Twitter) : l'aperçu renvoie vers le site en ligne -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Josiane &amp; Armand">
+<meta property="og:title" content="Josiane &amp; Armand — 10 &amp; 12 décembre 2026">
+<meta property="og:description" content="Souvenirs de notre mariage à Brazzaville : photos, messages des invités et programme des cérémonies.">
+<meta property="og:url" content="https://album-josiane-armand.onrender.com/">
+<meta property="og:image" content="https://album-josiane-armand.onrender.com/images/galerie/studio-33.webp">
+<meta property="og:image:alt" content="Portrait de Josiane et Armand, les mariés">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Josiane &amp; Armand — 10 &amp; 12 décembre 2026">
+<meta name="twitter:description" content="Souvenirs de notre mariage à Brazzaville : photos, messages des invités et programme des cérémonies.">
+<meta name="twitter:image" content="https://album-josiane-armand.onrender.com/images/galerie/studio-33.webp">
 <link rel="icon" href="icons/app-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/app-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=premium-blanc-or-20261210">
+<!-- Polices auto-hébergées : aucun appel externe, cache local, PWA hors ligne -->
+<link rel="stylesheet" href="polices.css">
+<!-- photo de fond de l'accueil : découverte immédiate (sinon elle attend la CSS) -->
+<link rel="preload" as="image" href="images/galerie/studio-42.webp" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=premium-blanc-or-20261211">
 </head>
 <body>
 
@@ -571,20 +585,23 @@
   </div>
 </div>
 
-<script src="galerie.js"></script>
+<script src="galerie.js" defer></script>
 <script>
-  if (window.REGLAGES && window.REGLAGES.installationApp === true) {
-    var manifestLien = document.createElement('link');
-    manifestLien.rel = 'manifest';
-    manifestLien.href = 'manifest.webmanifest';
-    document.head.appendChild(manifestLien);
-  }
+  /* defer : ce code s'exécute après les scripts différés, donc REGLAGES existe */
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.REGLAGES && window.REGLAGES.installationApp === true) {
+      var manifestLien = document.createElement('link');
+      manifestLien.rel = 'manifest';
+      manifestLien.href = 'manifest.webmanifest';
+      document.head.appendChild(manifestLien);
+    }
+  });
 </script>
-<script src="site-content.js"></script>
-<script src="intelligence.js"></script>
-<script src="jaimes.js"></script>
-<script src="souvenirs.js"></script>
-<script src="tailles-images.js"></script>
-<script src="script.js"></script>
+<script src="site-content.js" defer></script>
+<script src="intelligence.js" defer></script>
+<script src="jaimes.js" defer></script>
+<script src="souvenirs.js" defer></script>
+<script src="tailles-images.js" defer></script>
+<script src="script.js" defer></script>
 </body>
 </html>

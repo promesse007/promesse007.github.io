@@ -6,10 +6,8 @@
 <title>Le livre des souvenirs — Bosseno Josiane &amp; Olakiba Armand</title>
 <meta name="description" content="Le livre des souvenirs du mariage de Bosseno Josiane et Olakiba Armand — pages qui se tournent, chapitres, photos et livre d'or.">
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="livre.css?v=premium-blanc-or-20261201">
+<link href="polices.css" rel="stylesheet">
+<link rel="stylesheet" href="livre.css?v=premium-blanc-or-20261211">
 </head>
 <body>
 
@@ -59,11 +57,12 @@
   <p style="color:#FFE9C8; text-align:center;">Le livre a besoin de JavaScript pour tourner ses pages.</p>
 </noscript>
 
-<!-- Ordre obligatoire : réglages → textes → contenu en ligne → bibliothèque → moteur -->
-<script src="galerie.js"></script>
-<script src="livre-data.js"></script>
-<script src="site-content.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
-<script src="livre.js"></script>
+<!-- Ordre obligatoire : réglages → textes → contenu en ligne → bibliothèque → moteur
+     defer : l'ordre est préservé, mais le navigateur n'attend plus les scripts pour peindre -->
+<script src="galerie.js" defer></script>
+<script src="livre-data.js" defer></script>
+<script src="site-content.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js" defer></script>
+<script src="livre.js" defer></script>
 </body>
 </html>

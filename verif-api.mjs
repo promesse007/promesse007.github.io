@@ -1,6 +1,6 @@
-/* Contrôle rapide de l'API déployée : / , /jaimes , /notifications/cle */
+/* Contrôle rapide de l'API déployée : / , /health , /jaimes , /notifications/cle */
 const base = 'https://br-falling-lab-b9lsl3j6-souvenirs.compute.c-7.eu-central-1.aws.neon.tech';
-const routes = ['/', '/jaimes', '/notifications/cle'];
+const routes = ['/', '/health', '/jaimes?n=' + Date.now(), '/notifications/cle'];
 
 const resultats = await Promise.all(routes.map(async (p) => {
   try {

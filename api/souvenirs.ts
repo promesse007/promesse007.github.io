@@ -870,4 +870,14 @@ async function prevenirAbonnes(titre: string, message: string, url: string) {
 /* ============ Santé ============ */
 app.get("/", (c) => c.text("API des souvenirs — Bosseno Josiane & Olakiba Armand ♥"));
 
+/* ============ GET /health — contrôle de vie (sonde, uptime) ============
+   Répond sans base ni secret : un 200 JSON suffit à dire « je vis ». */
+app.get("/health", (c) =>
+  c.json(
+    { ok: true, service: "souvenirs", reponse: new Date().toISOString() },
+    200,
+    { "Cache-Control": "no-store" }
+  )
+);
+
 export default app;
