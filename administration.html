@@ -345,6 +345,7 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
         <li><button class="btn secondaire" data-allera="histoire">Écrire notre histoire</button></li>
         <li><button class="btn secondaire" data-allera="invites">Gérer les invités</button></li>
         <li><button class="btn secondaire" data-allera="reglages">Changer les couleurs</button></li>
+        <li><button class="btn secondaire" data-allera="moderation">&#128276; Prévenir les invités</button></li>
       </ul>
     </div>
     <div class="carte">
@@ -602,6 +603,20 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
     <div class="carte">
       <h2>&#8635; Tout rafraîchir</h2>
       <button class="btn secondaire" id="mod-rafraichir">Recharger les souvenirs</button>
+    </div>
+    <div class="carte">
+      <h2>&#128276; Prévenir les invités abonnés</h2>
+      <p class="descr">Un petit message poussé sur les téléphones des invités qui ont accepté les nouveautés
+        sur le site (bouton «&#128276;&#65038; Recevoir les nouveautés&#8201;»). Si personne n’est abonné,
+        rien n’est envoyé — et les abonnés morts sont retirés automatiquement.</p>
+      <label for="notif-titre">Titre de la notification</label>
+      <input type="text" id="notif-titre" maxlength="80" value="Nouveauté dans l’album de Josiane &amp; Armand" autocomplete="off">
+      <label for="notif-message">Message (200 caractères maximum)</label>
+      <textarea id="notif-message" maxlength="200" rows="3">De nouvelles photos viennent de paraître — venez les voir avec nous&#8201;!</textarea>
+      <div style="margin-top:14px">
+        <button class="btn principal" id="notif-envoyer">&#128276; Envoyer la notification</button>
+      </div>
+      <p class="descr" id="notif-etat" role="status" aria-live="polite" style="margin-top:10px"></p>
     </div>
   </section>
 
@@ -1257,6 +1272,67 @@ window.__demarrerAdmin = function () {
   }
 
   $('#mod-rafraichir').addEventListener('click', chargerModeration);
+
+  /* ========== PRÉVENIR LES INVITÉS (Web Push) ==========
+     POST /admin/notifier : le serveur pousse un message sur tous
+     les téléphones abonnés, puis nettoie les abonnements morts. */
+  (function notifierInvites() {
+    var bouton = $('#notif-envoyer');
+    if (!bouton) return;
+    var etat = $('#notif-etat');
+    var enCours = false;
+
+    bouton.addEventListener('click', function () {
+      if (enCours) return;
+      var titre = $('#notif-titre').value.trim();
+      var message = $('#notif-message').value.trim();
+
+      if (!titre || !message) {
+        etat.textContent = 'Titre et message sont obligatoires.';
+        return;
+      }
+
+      enCours = true;
+      bouton.disabled = true;
+      var texteAvant = bouton.textContent;
+      bouton.textContent = 'Envoi en cours…';
+      etat.textContent = 'Envoi en cours…';
+
+      var entetes = entetesModo();
+      entetes['Content-Type'] = 'application/json';
+
+      fetch(URL_API + '/admin/notifier', {
+        method: 'POST',
+        headers: entetes,
+        body: JSON.stringify({ titre: titre, message: message, url: '#fil' })
+      })
+        .then(function (r) {
+          if (r.status === 401) throw new Error('session');
+          if (!r.ok) throw new Error('réponse ' + r.status);
+          return r.json();
+        })
+        .then(function (d) {
+          if (d.saute) {
+            etat.textContent = 'Notifications non configurées sur le serveur : rien n’a été envoyé.';
+          } else if (!d.total) {
+            etat.textContent = 'Aucun invité n’est abonné aux nouveautés pour l’instant — rien à prévenir.';
+          } else {
+            etat.textContent = 'Envoyée à ' + d.envoyes + ' téléphone(s) sur ' + d.total + ' abonné(s)'
+              + (d.erreurs ? ' (' + d.erreurs + ' erreur(s), abonnés retirés du serveur)' : '') + '.';
+          }
+        })
+        .catch(function (e) {
+          etat.textContent = (e && e.message === 'session')
+            ? 'Session expirée : rechargez la page puis reconnectez-vous.'
+            : 'Envoi impossible (connexion Internet ?).';
+        })
+        .then(function () {
+          enCours = false;
+          bouton.disabled = false;
+          bouton.textContent = texteAvant;
+        });
+    });
+  })();
 
   /* ========== EXPORT galerie.js ========== */
   function q(s) { return "'" + String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'"; }
