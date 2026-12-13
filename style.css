@@ -1710,3 +1710,17 @@ html[data-theme="bordeaux"] #accueil::after {
   .mur { grid-template-columns: 1fr; gap: 16px; }
   .remerciement-liens a { flex: 1 1 240px; justify-content: center; }
 }
+
+/* ==========================================================
+   APPLICATION INSTALLÉE — zones sûres (viewport-fit=cover)
+   Sur iPhone en paysage et dans l'application installée, le contenu ne
+   passe pas sous l'encoche ni sous la barre du bas.
+   ========================================================== */
+@supports (top: env(safe-area-inset-top)) {
+  #navigation { padding-top: env(safe-area-inset-top); }
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

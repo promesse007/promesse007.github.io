@@ -77,7 +77,13 @@
     return img;
   }
 
-  /* ---------- Installation Android (PWA), désactivée par défaut ---------- */
+  /* ---------- Installation (PWA) : Android, desktop ET iPhone ----------
+     • Android / Chrome / Edge (mobile ou PC) : le bouton n'apparaît que
+       quand le navigateur propose réellement l'installation
+       (beforeinstallprompt) — jamais de bouton qui échoue.
+     • iPhone / Safari : aucun événement système — le bouton explique la
+       procédure « Partager → Ajouter à l'écran d'accueil ».
+     • Déjà installé (mode standalone) : plus rien à afficher. */
   (function installationApplication() {
     var bouton = $('#installer-application');
     var message = $('#installation-message');
@@ -86,14 +92,26 @@
     var autorisee = REG.installationApp === true;
     var inviteInstallation = null;
     var dejaInstallee = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
-    var android = /Android/i.test(navigator.userAgent || '');
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
     if (window.navigator.standalone) dejaInstallee = true;
-    if (!autorisee || dejaInstallee || !android) return;
+    if (!autorisee || dejaInstallee) return;
 
-    bouton.hidden = false;
-
+    /* le service worker doit être en place avant la demande d'installation
+       (condition d'installabilité de Chrome) */
     if ('serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker.register('./service-worker.js').catch(function () {});
+    }
+
+    if (ios) {
+      bouton.textContent = '↗ Ajouter à l’écran d’accueil';
+      bouton.hidden = false;
+      bouton.addEventListener('click', function () {
+        if (message) {
+          message.textContent = 'Sur iPhone : touchez le bouton Partager (carré avec flèche), puis « Ajouter à l’écran d’accueil ».';
+          message.hidden = false;
+        }
+      });
+      return;
     }
 
     window.addEventListener('beforeinstallprompt', function (evenement) {
@@ -105,7 +123,7 @@
     bouton.addEventListener('click', function () {
       if (!inviteInstallation) {
         if (message) {
-          message.textContent = 'Ouvrez ce site dans Chrome sur Android, puis choisissez « Installer l’application » dans le menu du navigateur.';
+          message.textContent = 'Ouvrez ce site dans Chrome ou Edge, puis choisissez « Installer l’application » dans le menu du navigateur.';
           message.hidden = false;
         }
         return;

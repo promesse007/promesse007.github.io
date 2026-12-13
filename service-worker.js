@@ -1,11 +1,11 @@
 /* Cache léger du cœur de l'application. Les photos et vidéos restent en ligne. */
 'use strict';
 
-var CACHE_NAME = 'album-josiane-armand-v15';
+var CACHE_NAME = 'album-josiane-armand-v16';
 var APP_FILES = [
   './',
   './index.html',
-  './style.css?v=premium-blanc-or-20261211',
+  './style.css?v=premium-blanc-or-20261213',
   './polices.css',
   /* polices auto-hébergées : le sous-ensemble latin suffit au français,
      le latin-ext se télécharge à la demande si un glyphe en a besoin */
@@ -25,7 +25,8 @@ var APP_FILES = [
   './script.js',
   './manifest.webmanifest',
   './icons/app-192.png',
-  './icons/app-512.png'
+  './icons/app-512.png',
+  './icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', function (event) {
