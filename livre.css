@@ -37,13 +37,13 @@ body {
 }
 
 /* ---------- en-tête du lecteur ---------- */
-.entete-livre { width: 100%; text-align: center; color: var(--bordeaux); margin-bottom: 14px; position: relative; z-index: 3; }
+.entete-livre { width: 100%; text-align: center; color: var(--bordeaux-texte, var(--bordeaux)); margin-bottom: 14px; position: relative; z-index: 3; }
 .entete-livre .retien {
   display: inline-flex; gap: 12px; align-items: center;
   margin-top: 10px;
 }
 .entete-livre a.lien-retour {
-  color: var(--bordeaux); text-decoration: none;
+  color: var(--bordeaux-texte, var(--bordeaux)); text-decoration: none;
   font-size: .8rem; letter-spacing: .18em; text-transform: uppercase;
   border: 1px solid rgba(201, 162, 39, .5);
   border-radius: 40px; padding: 8px 18px;
@@ -52,7 +52,7 @@ body {
 }
 .entete-livre a.lien-retour:hover { background: var(--dore); color: #fff; }
 .entete-livre .marque { font-family: var(--manuscrite); font-size: 1.9rem; color: var(--dore-texte); }
-.entete-livre .flux { font-size: .78rem; letter-spacing: .32em; text-transform: uppercase; color: var(--bordeaux); margin-top: 2px; }
+.entete-livre .flux { font-size: .78rem; letter-spacing: .32em; text-transform: uppercase; color: var(--bordeaux-texte, var(--bordeaux)); margin-top: 2px; }
 
 /* ---------- scène du livre ---------- */
 .livre-lecteur {
@@ -90,24 +90,24 @@ body {
   background:
     radial-gradient(circle at 50% 30%, rgba(201, 162, 39, .18), transparent 55%),
     linear-gradient(165deg, #FFFDF8, #FBF6EC 70%, #F3E7D2);
-  color: var(--bordeaux);
+  color: var(--bordeaux-texte, var(--bordeaux));
   justify-content: center; align-items: center;
   gap: 6px;
 }
 .page-couverture::after { border-color: rgba(201, 162, 39, .65); }
 .page-couverture .ornement { font-size: 1.2rem; color: var(--dore); letter-spacing: .5em; }
-.page-couverture .sur-titre { font-size: .78rem; letter-spacing: .34em; text-transform: uppercase; color: var(--bordeaux); }
+.page-couverture .sur-titre { font-size: .78rem; letter-spacing: .34em; text-transform: uppercase; color: var(--bordeaux-texte, var(--bordeaux)); }
 .page-couverture h2 {
   font-family: var(--manuscrite); font-weight: 400;
   font-size: clamp(1.5rem, 4vw, 2.25rem); line-height: 1.15;
   color: var(--dore-texte); margin: 10px 0;
 }
 .page-couverture .sous-ligne { font-family: var(--titre); font-style: italic; font-size: .95rem; color: var(--encre); }
-.page-couverture .fin-couv { font-size: .78rem; letter-spacing: .24em; text-transform: uppercase; color: var(--bordeaux); margin-top: 14px; }
+.page-couverture .fin-couv { font-size: .78rem; letter-spacing: .24em; text-transform: uppercase; color: var(--bordeaux-texte, var(--bordeaux)); margin-top: 14px; }
 
 /* sommaire */
 .page-sommaire h3, .page-texte h3 {
-  font-family: var(--titre); color: var(--bordeaux);
+  font-family: var(--titre); color: var(--bordeaux-texte, var(--bordeaux));
   font-size: 1.35rem; margin-bottom: 16px;
 }
 .sommaire-lister { list-style: none; display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center; }
@@ -120,7 +120,7 @@ body {
   transition: background .2s ease;
 }
 .sommaire-lister button:hover { background: rgba(200, 162, 39, .12); }
-.sommaire-lister .rn { font-family: var(--titre); color: var(--bordeaux); min-width: 34px; font-style: italic; }
+.sommaire-lister .rn { font-family: var(--titre); color: var(--bordeaux-texte, var(--bordeaux)); min-width: 34px; font-style: italic; }
 .sommaire-lister .puce-dore { color: var(--dore-texte); }
 
 /* ouverture de chapitre */
@@ -131,7 +131,7 @@ body {
 }
 .page-chapitre h3 {
   font-family: var(--manuscrite); font-weight: 400;
-  color: var(--bordeaux); font-size: clamp(1.6rem, 6vw, 2.6rem);
+  color: var(--bordeaux-texte, var(--bordeaux)); font-size: clamp(1.6rem, 6vw, 2.6rem);
   margin: 10px 0 18px;
 }
 .page-chapitre .ornement { color: var(--dore); letter-spacing: .5em; margin-bottom: 18px; }
@@ -220,7 +220,7 @@ body {
   transition: border-color .25s ease, box-shadow .25s ease;
 }
 .page-livredor input:focus, .page-livredor textarea:focus {
-  outline: none; border-color: var(--bordeaux);
+  outline: none; border-color: var(--bordeaux-texte, var(--bordeaux));
   box-shadow: 0 0 0 3px rgba(138, 107, 51, .14);
 }
 .page-livredor textarea { min-height: 96px; resize: vertical; }
@@ -260,14 +260,14 @@ body {
 }
 .barre-navigation button {
   border: 1px solid var(--dore); background: rgba(255, 253, 250, .94);
-  color: var(--bordeaux);
+  color: var(--bordeaux-texte, var(--bordeaux));
   border-radius: 40px; padding: 10px 20px; min-height: 44px;
   font-family: var(--texte); font-size: .8rem; letter-spacing: .08em;
   cursor: pointer; transition: transform .25s ease, background .25s ease, color .25s ease;
 }
 .barre-navigation button:hover { background: var(--dore); color: #fff; transform: translateY(-2px); }
 .barre-navigation .indicateur {
-  color: var(--bordeaux); font-size: .78rem; letter-spacing: .14em; min-width: 84px; text-align: center;
+  color: var(--bordeaux-texte, var(--bordeaux)); font-size: .78rem; letter-spacing: .14em; min-width: 84px; text-align: center;
 }
 
 /* ---------- lecteur musique + zoom ---------- */
@@ -276,7 +276,7 @@ body {
   width: 46px; height: 46px; border-radius: 50%;
   border: 1px solid var(--dore);
   background: rgba(255, 253, 250, .94);
-  color: var(--bordeaux); font-size: 1.1rem; cursor: pointer;
+  color: var(--bordeaux-texte, var(--bordeaux)); font-size: 1.1rem; cursor: pointer;
   display: grid; place-items: center;
   box-shadow: 0 10px 26px rgba(30, 10, 14, .3);
   transition: transform .25s ease, background .25s ease, color .25s ease;
@@ -318,7 +318,7 @@ body {
 .chargeur-livre {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
-  color: var(--bordeaux); font-size: .9rem; letter-spacing: .18em;
+  color: var(--bordeaux-texte, var(--bordeaux)); font-size: .9rem; letter-spacing: .18em;
   z-index: 1;
 }
 
@@ -333,10 +333,10 @@ body {
   max-width: 560px; margin: 0 auto; padding: 34px 28px;
   text-align: center;
 }
-.repli-livre h3 { font-family: var(--titre); color: var(--bordeaux); margin-bottom: 10px; }
+.repli-livre h3 { font-family: var(--titre); color: var(--bordeaux-texte, var(--bordeaux)); margin-bottom: 10px; }
 .repli-livre p { font-size: .86rem; color: var(--doux); line-height: 1.6; margin-bottom: 14px; }
 .repli-livre .btn {
-  border: 1px solid var(--dore); background: var(--blanc); color: var(--bordeaux);
+  border: 1px solid var(--dore); background: var(--blanc); color: var(--bordeaux-texte, var(--bordeaux));
   border-radius: 40px; padding: 8px 16px; cursor: pointer;
   font-family: var(--texte); font-size: .78rem;
   transition: background .2s ease, color .2s ease;
@@ -378,3 +378,16 @@ body {
   .petal-livre { display: none; }
   * { transition: none !important; }
 }
+
+/* ==========================================================
+   MODE SOMBRE — dérogations aux couleurs codées en dur
+   (mode-sombre.js pose data-theme="sombre" + les variables)
+   ========================================================== */
+html[data-theme="sombre"] body {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(201, 162, 39, .14), transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(201, 162, 39, .16), transparent 40%),
+    linear-gradient(160deg, #191512 0%, #221C17 58%, #2C251D 100%);
+}
+html[data-theme="sombre"] .barre-navigation button,
+html[data-theme="sombre"] .bouton-flottant { background: rgba(30, 25, 21, .94); }

@@ -1818,6 +1818,14 @@
        n'amoindrit donc jamais le contraste. */
     var principale = (rs.getPropertyValue('--bordeaux') || '').trim() || '#85662E';
     rs.setProperty('--bordeaux', corrigerContraste(principale, '#F4EBDC'));
+    /* Mode sombre : l'or des titres et l'accent doré des textes sont posés
+       en variables en ligne — on les pousse jusqu'à AA sur le fond réel.
+       En mode claire ces variables ne sont pas définies en ligne : le
+       repli CSS (var(--bordeaux)) reprend la main, comportement inchangé. */
+    var doreT = (rs.getPropertyValue('--dore-texte') || '').trim();
+    if (doreT) rs.setProperty('--dore-texte', corrigerContraste(doreT, fond));
+    var accentT = (rs.getPropertyValue('--bordeaux-texte') || '').trim();
+    if (accentT) rs.setProperty('--bordeaux-texte', corrigerContraste(accentT, fond));
   }
   window.garantirTextesAA = garantirTextesAA;
 
@@ -1856,8 +1864,29 @@
     });
     var liste = panneau.querySelectorAll('.reglage-theme');
     for (var i = 0; i < liste.length; i++) {
-      liste[i].addEventListener('click', function () { appliquerTheme(this.getAttribute('data-theme')); });
+      liste[i].addEventListener('click', function () { choisirHarmonie(this.getAttribute('data-theme')); });
     }
+
+    /* mode d'affichage : automatique / clair / sombre (mode-sombre.js) */
+    var ms = window.modeSombre;
+    var modes = panneau.querySelectorAll('.reglage-mode');
+    var majModeUI = function () {
+      if (!ms) return;
+      for (var k = 0; k < modes.length; k++) {
+        modes[k].classList.toggle('actif', modes[k].getAttribute('data-mode') === ms.lireMode());
+      }
+    };
+    for (var m = 0; m < modes.length; m++) {
+      modes[m].addEventListener('click', function () { ms.definirMode(this.getAttribute('data-mode')); });
+    }
+    if (ms) {
+      ms.onChangement(function () {
+        if (ms.estSombre()) garantirTextesAA();
+        else restaurerThemeCouleur();
+        majModeUI();
+      });
+    }
+    majModeUI();
 
     /* choix personnel */
     var inpP = $('#couleur-principale'), inpA = $('#couleur-accent');
@@ -1871,12 +1900,26 @@
         }
       });
       $('#couleur-appliquer').addEventListener('click', function () {
+        if (window.modeSombre) window.modeSombre.definirMode('clair');
         var ok = appliquerPersonalise(inpP.value, inpA.value);
         if (!ok) floater('Choix impossible : ces teintes ne sont pas reconnues. Prenez plutôt une couleur franche.');
       });
-      $('#couleur-reset').addEventListener('click', function () { appliquerTheme('premium'); });
+      $('#couleur-reset').addEventListener('click', function () { choisirHarmonie('premium'); });
     }
 
+    /* restauration : le mode sombre garde la main, sinon l'harmonie choisie */
+    if (ms && ms.estSombre()) garantirTextesAA();
+    else restaurerThemeCouleur();
+  }
+
+  /* Choix d'une harmonie : un choix de couleur explicite repasse
+     en affichage clair (le visiteur veut voir sa couleur). */
+  function choisirHarmonie(cle) {
+    if (window.modeSombre) window.modeSombre.definirMode('clair');
+    appliquerTheme(cle);
+  }
+
+  function restaurerThemeCouleur() {
     var sauve = null;
     try { sauve = localStorage.getItem('theme-couleur'); } catch (e) {}
     if (sauve === 'perso') {

@@ -5,6 +5,30 @@
 <!-- viewport-fit=cover : l'app occupe tout l'écran (encoche, barre du bas) -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFFDF8">
+<script>
+/* Premier rendu sans flash : si l'appareil est réglé en mode sombre,
+   la page s'ouvre directement sur le fond sombre (la palette complète
+   est posée par mode-sombre.js juste après le chargement). */
+(function () {
+  try {
+    var m = null;
+    try { m = new URLSearchParams(location.search).get('couleur'); } catch (e) {}
+    if (m !== 'sombre' && m !== 'clair' && m !== 'auto') {
+      m = localStorage.getItem('theme-mode') || 'auto';
+    }
+    var sombre = m === 'sombre' ||
+      (m !== 'clair' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (!sombre) return;
+    var r = document.documentElement;
+    r.setAttribute('data-theme', 'sombre');
+    r.style.background = '#191512';
+    r.style.color = '#F2E9DB';
+    r.style.colorScheme = 'dark';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', '#191512');
+  } catch (e) {}
+})();
+</script>
 <!-- Installation comme une application native (Chrome/Edge, iOS Safari) -->
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,7 +56,7 @@
 <link rel="stylesheet" href="polices.css">
 <!-- photo de fond de l'accueil : découverte immédiate (sinon elle attend la CSS) -->
 <link rel="preload" as="image" href="images/galerie/studio-42.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=premium-blanc-or-20261213">
+<link rel="stylesheet" href="style.css?v=premium-blanc-or-20261213-2">
 </head>
 <body>
 
@@ -520,6 +544,13 @@
     <button id="reglages-fermer" type="button" title="Fermer" aria-label="Fermer">&#10005;</button>
     <h3>&#127912; Harmonie des couleurs</h3>
     <p class="reglages-info">Choisissez une harmonie élégante : elle s'applique tout de suite, partout sur le site, et reste en mémoire sur cet appareil.</p>
+    <p class="reglages-sous-titre">Affichage</p>
+    <div class="reglages-modes" role="group" aria-label="Mode d'affichage">
+      <button type="button" class="reglage-mode" data-mode="auto">&#8635; Auto</button>
+      <button type="button" class="reglage-mode" data-mode="clair">&#9728; Clair</button>
+      <button type="button" class="reglage-mode" data-mode="sombre">&#9790; Sombre</button>
+    </div>
+    <p class="reglages-note">«&nbsp;Auto&nbsp;» suit le réglage clair/sombre du téléphone ou de l'ordinateur.</p>
     <div class="reglages-liste">
       <button type="button" class="reglage-theme" data-theme="premium">
         <span class="reglage-dot" style="background:#FFFDF8"></span><span class="reglage-dot" style="background:#C9A227"></span>
@@ -609,6 +640,7 @@
 <script src="jaimes.js" defer></script>
 <script src="souvenirs.js" defer></script>
 <script src="tailles-images.js" defer></script>
+<script src="mode-sombre.js" defer></script>
 <script src="script.js" defer></script>
 </body>
 </html>

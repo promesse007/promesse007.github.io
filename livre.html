@@ -5,6 +5,28 @@
 <!-- viewport-fit=cover + métadonnées d'installation iOS/Chrome -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFFDF8">
+<script>
+/* Premier rendu sans flash en mode sombre (voir mode-sombre.js) */
+(function () {
+  try {
+    var m = null;
+    try { m = new URLSearchParams(location.search).get('couleur'); } catch (e) {}
+    if (m !== 'sombre' && m !== 'clair' && m !== 'auto') {
+      m = localStorage.getItem('theme-mode') || 'auto';
+    }
+    var sombre = m === 'sombre' ||
+      (m !== 'clair' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (!sombre) return;
+    var r = document.documentElement;
+    r.setAttribute('data-theme', 'sombre');
+    r.style.background = '#191512';
+    r.style.color = '#F2E9DB';
+    r.style.colorScheme = 'dark';
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', '#191512');
+  } catch (e) {}
+})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,7 +36,7 @@
 <meta name="description" content="Le livre des souvenirs du mariage de Bosseno Josiane et Olakiba Armand — pages qui se tournent, chapitres, photos et livre d'or.">
 <meta name="robots" content="noindex">
 <link href="polices.css" rel="stylesheet">
-<link rel="stylesheet" href="livre.css?v=premium-blanc-or-20261211">
+<link rel="stylesheet" href="livre.css?v=premium-blanc-or-20261213-2">
 </head>
 <body>
 
@@ -69,6 +91,7 @@
 <script src="galerie.js" defer></script>
 <script src="livre-data.js" defer></script>
 <script src="site-content.js" defer></script>
+<script src="mode-sombre.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js" defer></script>
 <script src="livre.js" defer></script>
 </body>

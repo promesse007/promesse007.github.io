@@ -45,8 +45,14 @@
         } catch (e) {}
 
         /* Le lecteur du livre utilise ses propres variables CSS : lui
-           transmettre la palette publiée, sans affecter l'admin. */
-        if (document.getElementById('corps-livre')) {
+           transmettre la palette publiée, sans affecter l'admin.
+           Mode sombre actif : cette palette est claire, on ne
+           l'écrase pas par-dessus (mode-sombre.js a déjà posé le
+           brun sombre ; la palette publiée reprendra à la prochaine
+           visite en affichage clair). */
+        var enSombre = window.modeSombre ? window.modeSombre.estSombre()
+          : document.documentElement.getAttribute('data-theme') === 'sombre';
+        if (document.getElementById('corps-livre') && !enSombre) {
           var hex = /^#[0-9a-f]{6}$/i;
           var racine = document.documentElement.style;
           function nuance(couleur, part, eclaircir) {
