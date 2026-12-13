@@ -158,11 +158,6 @@
     brancherZoom(cadre, img, ph.legende);
     faire(p);
     pageNumero(pied, p._pos);              /* le numéro entre dans le pied */
-
-    var cz = document.createElement('span');
-    cz.className = 'consigne-zoom';
-    cz.textContent = 'Cliquez pour agrandir';
-    pied.appendChild(cz);
     return p;
   }
 

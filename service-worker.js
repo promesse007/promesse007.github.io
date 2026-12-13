@@ -1,11 +1,11 @@
 /* Cache léger du cœur de l'application. Les photos et vidéos restent en ligne. */
 'use strict';
 
-var CACHE_NAME = 'album-josiane-armand-v17';
+var CACHE_NAME = 'album-josiane-armand-v18';
 var APP_FILES = [
   './',
   './index.html',
-  './style.css?v=premium-blanc-or-20261213-2',
+  './style.css?v=premium-blanc-or-20261213-3',
   './polices.css',
   /* polices auto-hébergées : le sous-ensemble latin suffit au français,
      le latin-ext se télécharge à la demande si un glyphe en a besoin */

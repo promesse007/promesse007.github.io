@@ -137,10 +137,12 @@ h2.titre {
 .petale {
   position: absolute; top: -12vh;
   border-radius: 60% 0 60% 0;
-  background: radial-gradient(circle at 32% 32%, #F7EEDC, var(--champagne));
+  /* teintes dérivées de l'harmonie choisie (poserFleurs, script.js) ;
+     repli = l'ancien dégradé champagne si aucune harmonie n'est posée */
+  background: radial-gradient(circle at 32% 32%, var(--fleur-rose-clair, #F7EEDC), var(--fleur-rose, var(--champagne)));
   animation: tombe linear infinite;
 }
-.petale-rouge { background: radial-gradient(circle at 32% 32%, #EBC98A, var(--fleur-rouge)); }
+.petale-rouge { background: radial-gradient(circle at 32% 32%, var(--fleur-rouge-clair, #EBC98A), var(--fleur-rouge, #D9A55B)); }
 .petale.fleur-decor {
   display:grid; place-items:center; border-radius:0; background:none !important;
   color: var(--dore-clair); font-size:1.45rem; line-height:1;

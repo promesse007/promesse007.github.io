@@ -170,19 +170,14 @@ body {
   font-size: .82rem; color: var(--doux);
   margin-top: 10px; line-height: 1.5;
 }
-/* pied de page photo : numéro (gauche) + consigne (droite), alignés sur
-   la même ligne — jamais superposés, quelle que soit la largeur */
+/* pied de page photo : le numéro est centré sous la photo (la consigne
+   « cliquer pour agrandir » a été retirée à la demande) */
 .page-photo .pied-page {
-  display: flex; align-items: baseline; justify-content: space-between;
+  display: flex; align-items: baseline; justify-content: center;
   gap: 14px; margin-top: 8px;
 }
 .page-photo .pied-page .numero-page {
-  position: static; flex: none; text-align: left;
-}
-.page-photo .pied-page .consigne-zoom {
-  position: static; flex: none; margin-left: auto;
-  font-size: .78rem; letter-spacing: .12em; color: var(--doux);
-  text-align: right;
+  position: static; flex: none; text-align: center;
 }
 
 /* photo pleine page (ouverture chapitre I et 36) */

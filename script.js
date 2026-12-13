@@ -488,7 +488,8 @@
     icone.textContent = '📷';
     var txt = document.createElement('span');
     txt.style.fontSize = '.78rem';
-    txt.style.color = '#756955';
+    /* variable de thème : lisible aussi en mode sombre (AA) */
+    txt.style.color = 'var(--texte-doux)';
     txt.style.marginTop = '8px';
     txt.innerHTML = chemin
       ? 'Photo introuvable<br><code>' + chemin + '</code>'
@@ -1400,7 +1401,9 @@
   function dessinerCouverture(ctx, img, w, h, zoom, decalX, alpha) {
     ctx.save();
     ctx.globalAlpha = alpha;
-    var r = Math.max(w / img.width, h / img.height) * zoom;
+    /* « contain » : la photo entière reste dans le cadre (aucun visage
+       coupé, même en portrait), posée sur le fond déjà rempli. */
+    var r = Math.min(w / img.width, h / img.height) * zoom;
     var dw = img.width * r, dh = img.height * r;
     ctx.drawImage(img, (w - dw) / 2 + decalX, (h - dh) / 2, dw, dh);
     ctx.restore();
@@ -1536,8 +1539,10 @@
             film.info.textContent = 'Souvenir ' + (idx + 1) + ' / ' + imgs.length + '…';
           }
 
+          /* zoom très doux (4 % max) : avec le cadrage « contain »,
+             la photo entière — donc tous les visages — reste visible */
           var sensibilite = calque(Math.min(1, dans / PHOTO));
-          var zoom = (idx % 2 === 0) ? 1.02 + 0.08 * sensibilite : 1.10 - 0.08 * sensibilite;
+          var zoom = (idx % 2 === 0) ? 1.0 + 0.04 * sensibilite : 1.04 - 0.04 * sensibilite;
           var decalX = (idx % 2 === 0 ? -1 : 1) * W * 0.012 * sensibilite;
           dessinerCouverture(ctx, img, W, H, zoom, decalX, 1);
 
@@ -1779,6 +1784,14 @@
     var m = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/.exec((val || '').trim());
     return m ? { r: +m[1], g: +m[2], b: +m[3] } : null;
   }
+  /* convertit n'importe quelle couleur lue (#rrggbb ou rgb()) en #rrggbb :
+     les <input type="color"> n'acceptent que ce format */
+  function versHex(val) {
+    var c = versRgb(val);
+    if (!c) return null;
+    var h = function (v) { var s = v.toString(16); return s.length < 2 ? '0' + s : s; };
+    return '#' + h(c.r) + h(c.g) + h(c.b);
+  }
   function lumRgb(c) {
     var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
     return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
@@ -1826,8 +1839,26 @@
     if (doreT) rs.setProperty('--dore-texte', corrigerContraste(doreT, fond));
     var accentT = (rs.getPropertyValue('--bordeaux-texte') || '').trim();
     if (accentT) rs.setProperty('--bordeaux-texte', corrigerContraste(accentT, fond));
+    /* on en profite pour resynchroniser les teintes des pétales */
+    poserFleurs();
   }
   window.garantirTextesAA = garantirTextesAA;
+
+  /* ---------- Pétales : les fleurs suivent l'harmonie ----------
+     Les teintes des fleurs qui tombent sont dérivées de la palette
+     en cours (rose poudré, or, bordeaux…) : avec « rose blanc », les
+     pétales descendent en rose ; en noir & blanc, en gris, etc. */
+  function poserFleurs() {
+    var rs = document.documentElement.style;
+    var rose = (rs.getPropertyValue('--rose-poudre') ||
+                rs.getPropertyValue('--rose-sakura') ||
+                rs.getPropertyValue('--champagne') || '#F5CFDA').trim();
+    var dore = (rs.getPropertyValue('--dore') || '#D9A55B').trim();
+    rs.setProperty('--fleur-rose', eclaircir(rose, .45));
+    rs.setProperty('--fleur-rose-clair', eclaircir(rose, .7));
+    rs.setProperty('--fleur-rouge', dore);
+    rs.setProperty('--fleur-rouge-clair', eclaircir(dore, .45));
+  }
 
   function appliquerPersonalise(principale, accent) {
     if (!hexVersRgb(principale) || !hexVersRgb(accent)) return false;
@@ -1849,6 +1880,7 @@
     } catch (e) {}
     var boutons = document.querySelectorAll('.reglage-theme');
     for (var i = 0; i < boutons.length; i++) boutons[i].classList.remove('actif');
+    poserFleurs();
     return true;
   }
 
@@ -1858,7 +1890,14 @@
     if (!bouton || !panneau) return;
     bouton.addEventListener('click', function () { panneau.hidden = !panneau.hidden; });
     $('#reglages-fermer').addEventListener('click', function () { panneau.hidden = true; });
-    panneau.addEventListener('click', function (e) { if (e.target === panneau) panneau.hidden = true; });
+    /* Fermeture en cliquant n'importe où à l'extérieur du panneau :
+       un clic sur le bouton ⚙ lui-même est ignoré (il refermerait
+       aussitôt la boîte que ce même clic vient d'ouvrir). */
+    document.addEventListener('click', function (e) {
+      if (panneau.hidden) return;
+      if (panneau.contains(e.target) || bouton.contains(e.target)) return;
+      panneau.hidden = true;
+    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !panneau.hidden) panneau.hidden = true;
     });
@@ -1895,8 +1934,8 @@
         if (!panneau.hidden) {
           // à l'ouverture : les sélecteurs montrent la tenue actuelle
           var cs = getComputedStyle(document.documentElement);
-          inpP.value = (cs.getPropertyValue('--bordeaux') || '#6B1F2A').trim();
-          inpA.value = (cs.getPropertyValue('--dore') || '#C9A227').trim();
+          inpP.value = versHex(cs.getPropertyValue('--bordeaux')) || '#6B1F2A';
+          inpA.value = versHex(cs.getPropertyValue('--dore')) || '#C9A227';
         }
       });
       $('#couleur-appliquer').addEventListener('click', function () {
