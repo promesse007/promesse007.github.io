@@ -107,10 +107,12 @@
   }
 
   function pageNumero(el, num) {
-    if (num === null) return;
+    if (num === null || num === undefined) return;
     var s = document.createElement('span');
     s.className = 'numero-page';
-    s.textContent = num;
+    /* _pos compte depuis 0 ; le compteur de navigation affiche _pos + 1.
+       On affiche la même valeur pour que les deux coïncident toujours. */
+    s.textContent = num + 1;
     el.appendChild(s);
   }
 
@@ -146,14 +148,21 @@
     lg.textContent = ph.legende || '';
     p.appendChild(lg);
 
-    var cz = document.createElement('span');
-    cz.className = 'consigne-zoom';
-    cz.textContent = 'Cliquez pour agrandir';
-    p.appendChild(cz);
+    /* Pied de page : numéro + consigne sur une même ligne, en normale.
+       En position absolue au même `bottom`, les deux textes se
+       chevauchaient sur petit écran et laissaient une bande vide. */
+    var pied = document.createElement('div');
+    pied.className = 'pied-page';
+    p.appendChild(pied);
 
     brancherZoom(cadre, img, ph.legende);
     faire(p);
-    pageNumero(p, p._pos);
+    pageNumero(pied, p._pos);              /* le numéro entre dans le pied */
+
+    var cz = document.createElement('span');
+    cz.className = 'consigne-zoom';
+    cz.textContent = 'Cliquez pour agrandir';
+    pied.appendChild(cz);
     return p;
   }
 
@@ -165,7 +174,7 @@
       var st = document.createElement('span');
       st.className = 'gratitude';
       st.textContent = surTitre;
-      st.style.cssText = 'position:absolute;top:14px;left:0;right:0;text-align:center;color:#E6C877;font-size:.64rem;letter-spacing:.3em;text-transform:uppercase;z-index:2;';
+      st.style.cssText = 'position:absolute;top:14px;left:0;right:0;text-align:center;color:#E6C877;font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;z-index:2;';
       p.appendChild(st);
     }
     var cadre = document.createElement('div');

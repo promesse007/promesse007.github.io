@@ -110,12 +110,13 @@ body {
   font-family: var(--titre); color: var(--bordeaux-texte, var(--bordeaux));
   font-size: 1.35rem; margin-bottom: 16px;
 }
-.sommaire-lister { list-style: none; display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center; }
+.sommaire-lister { list-style: none; display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: center; }
 .sommaire-lister button {
   display: flex; align-items: center; gap: 10px;
   width: 100%; border: none; cursor: pointer;
   background: transparent; text-align: left;
   padding: 8px 12px; border-radius: 10px;
+  min-height: 44px;                 /* cible tactile confortable (audit) */
   font-family: var(--texte); font-size: .86rem; color: var(--encre);
   transition: background .2s ease;
 }
@@ -139,7 +140,7 @@ body {
   font-size: 1rem; line-height: 1.72; color: var(--encre);
   text-align: justify; hyphens: auto;
 }
-.page-chapitre, .page-texte, .page-livredor {
+.page-chapitre, .page-texte, .page-livredor, .page-sommaire {
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
@@ -147,7 +148,7 @@ body {
 }
 
 /* page photo */
-.page-photo { padding: 24px 20px 44px; }
+.page-photo { padding: 24px 20px 20px; }
 .page-photo .cadre-dor {
   flex: 1; min-height: 0;
   display: flex; align-items: center; justify-content: center;
@@ -169,9 +170,19 @@ body {
   font-size: .82rem; color: var(--doux);
   margin-top: 10px; line-height: 1.5;
 }
-.page-photo .consigne-zoom {
-  position: absolute; bottom: 16px; right: 20px;
+/* pied de page photo : numéro (gauche) + consigne (droite), alignés sur
+   la même ligne — jamais superposés, quelle que soit la largeur */
+.page-photo .pied-page {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 14px; margin-top: 8px;
+}
+.page-photo .pied-page .numero-page {
+  position: static; flex: none; text-align: left;
+}
+.page-photo .pied-page .consigne-zoom {
+  position: static; flex: none; margin-left: auto;
   font-size: .78rem; letter-spacing: .12em; color: var(--doux);
+  text-align: right;
 }
 
 /* photo pleine page (ouverture chapitre I et 36) */
@@ -219,6 +230,7 @@ body {
   color: var(--encre); background: var(--blanc);
   transition: border-color .25s ease, box-shadow .25s ease;
 }
+.page-livredor input { min-height: 44px; }   /* cible tactile (audit) */
 .page-livredor input:focus, .page-livredor textarea:focus {
   outline: none; border-color: var(--bordeaux-texte, var(--bordeaux));
   box-shadow: 0 0 0 3px rgba(138, 107, 51, .14);
@@ -227,7 +239,7 @@ body {
 .page-livredor button {
   align-self: center; margin-top: 4px;
   border: none; cursor: pointer; border-radius: 40px;
-  padding: 11px 26px;
+  padding: 11px 26px; min-height: 44px;   /* cible tactile (audit) */
   background: linear-gradient(135deg, var(--bordeaux), var(--bordeaux-f));
   color: #fff; font-family: var(--texte); font-size: .82rem; font-weight: 600;
   letter-spacing: .06em;
@@ -351,7 +363,7 @@ body {
   .entete-livre a.lien-retour { font-size: .78rem; letter-spacing: .12em; padding: 7px 15px; }
   .livre-lecteur { height: min(66vh, 620px); height: min(66svh, 620px); min-height: 300px; }
   .page-du-livre { padding: 16px 12px; }
-  .page-photo { padding: 12px 8px 34px; }
+  .page-photo { padding: 12px 8px 16px; }
   .page-chapitre p.intro, .page-texte p.intro, .page-livredor p.intro { font-size: .86rem; line-height: 1.62; }
   .page-livredor form { gap: 7px; }
   .page-livredor label { font-size: .78rem; }
@@ -363,7 +375,7 @@ body {
   .barre-navigation .indicateur { min-width: 58px; font-size: .78rem; }
   #zoom-photo { padding: max(18px, env(safe-area-inset-top)) 12px max(20px, env(safe-area-inset-bottom)); }
   #zoom-photo .fermer { top: max(8px, env(safe-area-inset-top)); right: 12px; min-width: 44px; min-height: 44px; }
-  .page-pleine .legende-doree { font-size: .7rem; }
+  .page-pleine .legende-doree { font-size: .78rem; }
 }
 @media (max-height: 600px) {
   body { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(18px, env(safe-area-inset-bottom)); }
@@ -391,3 +403,17 @@ html[data-theme="sombre"] body {
 }
 html[data-theme="sombre"] .barre-navigation button,
 html[data-theme="sombre"] .bouton-flottant { background: rgba(30, 25, 21, .94); }
+/* La couverture du livre a son dégradé ivoire codé en dur : en mode sombre
+   il resterait clair sous des titres en or clair (1,4:1). Dégradé espresso. */
+html[data-theme="sombre"] .page-couverture {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(201, 162, 39, .18), transparent 55%),
+    linear-gradient(165deg, #2C251D 0%, #221C17 70%, #191512 100%);
+}
+/* Même vigilance pour la page de crédit : l'or du dégradé éclaircit le bordeaux
+   et le texte crème tombe à 4,18:1. On assombrit le fond en mode sombre. */
+html[data-theme="sombre"] .page-credit {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(200, 162, 39, .18), transparent 55%),
+    var(--bordeaux-f);
+}
