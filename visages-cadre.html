@@ -20,6 +20,23 @@
        ========================================================== -->
 </head>
 <body>
+  <!-- Le module de visages lit les pixels des images un grand nombre
+       de fois : on le lui indique dès la création des canvas (plus
+       rapide, et cela évite un avertissement inutile en console). -->
+  <script>
+    (function () {
+      var original = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, options) {
+        if (type === '2d') {
+          var o = {};
+          for (var k in options || {}) o[k] = options[k];
+          if (o.willReadFrequently === undefined) o.willReadFrequently = true;
+          return original.call(this, '2d', o);
+        }
+        return original.call(this, type, options);
+      };
+    })();
+  </script>
   <script src="galerie.js"></script>
   <script src="visages.js"></script>
 </body>
