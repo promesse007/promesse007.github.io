@@ -1881,7 +1881,7 @@
     rs.setProperty('--fleur-rouge-clair', eclaircir(dore, .45));
   }
 
-  function appliquerPersonalise(principale, accent) {
+  function appliquerPersonalise(principale, accent, choixVisiteur) {
     if (!hexVersRgb(principale) || !hexVersRgb(accent)) return false;
     var foncen  = assombrir(principale, .34);
     var accentC = eclaircir(accent, .35);
@@ -1898,6 +1898,13 @@
     try {
       localStorage.setItem('theme-couleur', 'perso');
       localStorage.setItem('theme-perso', JSON.stringify({ p: principale, a: accent }));
+      /* Si c'est la personne elle-même qui a choisi (panneau de
+         réglages), on garde SON choix pour ses prochaines visites :
+         il doit survivre à la fermeture du navigateur et primer sur
+         la palette publiée par les mariés. */
+      if (choixVisiteur) {
+        localStorage.setItem('theme-visiteur', JSON.stringify({ p: principale, a: accent }));
+      }
     } catch (e) {}
     var boutons = document.querySelectorAll('.reglage-theme');
     for (var i = 0; i < boutons.length; i++) boutons[i].classList.remove('actif');
@@ -1961,7 +1968,7 @@
       });
       $('#couleur-appliquer').addEventListener('click', function () {
         if (window.modeSombre) window.modeSombre.definirMode('clair');
-        var ok = appliquerPersonalise(inpP.value, inpA.value);
+        var ok = appliquerPersonalise(inpP.value, inpA.value, true);
         if (!ok) floater('Choix impossible : ces teintes ne sont pas reconnues. Prenez plutôt une couleur franche.');
       });
       $('#couleur-reset').addEventListener('click', function () { choisirHarmonie('premium'); });
@@ -1973,34 +1980,55 @@
   }
 
   /* Choix d'une harmonie : un choix de couleur explicite repasse
-     en affichage clair (le visiteur veut voir sa couleur). */
+     en affichage clair (le visiteur veut voir sa couleur).
+     Choisir une harmonie du site = abandonner sa couleur
+     personnelle : on efface alors le choix enregistré. */
   function choisirHarmonie(cle) {
     if (window.modeSombre) window.modeSombre.definirMode('clair');
+    try { localStorage.removeItem('theme-visiteur'); } catch (e) {}
     appliquerTheme(cle);
   }
 
+  /* couleurs étendues publiées par les mariés (fond, surface,
+     textes) : appliquées par-dessus l'harmonie choisie */
+  function appliquerEtendu() {
+    try {
+      var ext = JSON.parse(localStorage.getItem('theme-etendu') || 'null');
+      if (!ext) return;
+      var r = document.documentElement.style;
+      if (ext.fond)    { r.setProperty('--creme', ext.fond); r.setProperty('--blanc', ext.fond); }
+      if (ext.surface) {
+        r.setProperty('--beige', ext.surface);
+        r.setProperty('--beige-foncé', eclaircir(ext.surface, .12));
+      }
+      if (ext.texte) r.setProperty('--encre', ext.texte);
+      if (ext.doux)  r.setProperty('--texte-doux', ext.doux);
+      garantirTextesAA();
+    } catch (e) {}
+  }
+
   function restaurerThemeCouleur() {
+    /* 1) La couleur PERSONNELLE de la personne (panneau de réglages)
+          gagne sur tout le reste : elle a été choisie sur son
+          appareil et doit lui survivre, même après fermeture du
+          navigateur. */
+    try {
+      var visiteur = JSON.parse(localStorage.getItem('theme-visiteur') || 'null');
+      if (visiteur && appliquerPersonalise(visiteur.p, visiteur.a)) {
+        appliquerEtendu();
+        return;
+      }
+    } catch (e) {}
+
+    /* 2) sinon la palette publiée par les mariés (ou l'harmonie
+          nommée du site) */
     var sauve = null;
     try { sauve = localStorage.getItem('theme-couleur'); } catch (e) {}
     if (sauve === 'perso') {
       try {
         var perso = JSON.parse(localStorage.getItem('theme-perso') || 'null');
         if (perso && appliquerPersonalise(perso.p, perso.a)) {
-          /* couleurs étendues éventuelles (admin) : fond, surface, textes */
-          try {
-            var ext = JSON.parse(localStorage.getItem('theme-etendu') || 'null');
-            if (ext) {
-              var r = document.documentElement.style;
-              if (ext.fond)    { r.setProperty('--creme', ext.fond); r.setProperty('--blanc', ext.fond); }
-              if (ext.surface) {
-                r.setProperty('--beige', ext.surface);
-                r.setProperty('--beige-foncé', eclaircir(ext.surface, .12));
-              }
-              if (ext.texte) r.setProperty('--encre', ext.texte);
-              if (ext.doux)  r.setProperty('--texte-doux', ext.doux);
-              garantirTextesAA();
-            }
-          } catch (e2) {}
+          appliquerEtendu();
           return;
         }
       } catch (e) {}
@@ -2028,6 +2056,17 @@
      l'album. Le fil se rafraîchit tout seul pendant la visite.
      ========================================================== */
   var API = 'https://br-falling-lab-b9lsl3j6-souvenirs.compute.c-7.eu-central-1.aws.neon.tech';
+
+  /* ---------- Compteur de visites (Étape 11) ----------
+     Un simple entier anonyme, envoyé UNE SEULE FOIS par session de
+     navigation. Ni nom, ni adresse IP, ni identifiant d'appareil :
+     le serveur ne reçoit qu'un « oui, quelqu'un est passé ». */
+  try {
+    if (!sessionStorage.getItem('visite-comptee')) {
+      sessionStorage.setItem('visite-comptee', '1');
+      fetch(API + '/visites', { method: 'POST', cache: 'no-store' }).catch(function () {});
+    }
+  } catch (e) {}
 
   function dateDeSouvenir(s) {
     var iso = (s && (s.cree_le || s.date_prise)) || '';

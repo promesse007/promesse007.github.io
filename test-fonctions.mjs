@@ -110,6 +110,18 @@ const ABONNEMENT = {
   appareil: 'test-etape3'
 };
 
+/* De vrais invités peuvent s'abonner depuis le site : on mesure le
+   total AVANT de créer notre abonnement de test, puis on exige que
+   l'envoi les couvre tous (les vrais abonnés ne sont jamais touchés). */
+let abonnementsAvant = -1;
+try {
+  const { Client } = await import('pg');
+  const cliAvant = new Client({ connectionString: env.DATABASE_URL });
+  await cliAvant.connect();
+  abonnementsAvant = Number((await cliAvant.query('select count(*)::int as n from push_abonnements')).rows[0].n);
+  await cliAvant.end();
+} catch { abonnementsAvant = -1; }
+
 r = await appel('/notifications/abonnement', {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(ABONNEMENT)
@@ -133,11 +145,13 @@ r = await appel('/admin/notifier', {
   body: JSON.stringify({ titre: 'Test étape 3', message: 'Ceci est un essai.' })
 });
 const notif = r.status === 200 ? await r.json() : {};
-if (r.status === 200 && notif.total === 1) {
+if (r.status === 200 && abonnementsAvant >= 0 && notif.total === abonnementsAvant + 1) {
   ok('envoi à tous les abonnés -> 200 (' + notif.envoyes + ' envoyée(s), ' +
-     notif.erreurs + ' erreur(s) — le point d\'extrémité est fictif)');
+     notif.erreurs + ' erreur(s), ' + notif.total + ' abonnement(s) dont ' +
+     abonnementsAvant + ' réel(s) — le point d\'extrémité du test est fictif)');
 } else {
-  fail('envoi -> ' + r.status + ' ' + JSON.stringify(notif));
+  fail('envoi -> ' + r.status + ' ' + JSON.stringify(notif) +
+       ' (attendu : ' + (abonnementsAvant + 1) + ' abonnement(s))');
 }
 
 r = await appel('/admin/notifier', {
@@ -154,7 +168,74 @@ r = await appel('/notifications/abonnement', {
 if (r.status === 200) ok('désabonnement -> 200');
 else fail('désabonnement -> ' + r.status);
 
-/* ================= 3. PROPRETÉ ================= */
+/* ================= 3. ÉTAPE 11 : robot + compteur de visites ===== */
+const ADMIN = { 'X-Admin-Cle': env.ADMIN_SECRET };
+
+/* a) la catégorie proposée par le robot accompagne le souvenir.
+   Le site envoie un FormData (avec photo) : on reproduit tel quel. */
+const depotForm = (legende, categorie) => {
+  const d = new FormData();
+  d.append('auteur', 'Test Étape 11');
+  d.append('legende', legende);
+  d.append('categorie', categorie);
+  return d;
+};
+
+r = await appel('/souvenirs', {
+  method: 'POST', body: depotForm('Souvenir de test — robot', 'joie')
+});
+const depot = r.status === 201 ? await r.json() : {};
+if (r.status === 201) ok('dépôt avec catégorie du robot -> 201');
+else fail('dépôt -> ' + r.status + ' ' + JSON.stringify(await r.json().catch(() => ({}))));
+
+/* b) une valeur inconnue est ignorée : jamais de rangement inventé */
+r = await appel('/souvenirs', {
+  method: 'POST', body: depotForm('Souvenir de test — catégorie parasite', '<script>invente</script>')
+});
+const depot2 = r.status === 201 ? await r.json() : {};
+if (r.status === 201) ok('dépôt avec catégorie parasite -> 201 (valeur ignorée)');
+else fail('dépôt parasite -> ' + r.status + ' ' + JSON.stringify(depot2));
+
+/* c) le souvenir retrouvé en modération porte bien la catégorie */
+r = await appel('/admin/souvenirs', { headers: ADMIN });
+const liste = r.status === 200 ? await r.json() : [];
+const s1 = liste.find((x) => x.id === depot.id);
+const s2 = liste.find((x) => x.id === depot2.id);
+if (r.status === 200 && s1 && s1.categorie === 'joie') ok('GET /admin/souvenirs -> catégorie « joie » conservée');
+else fail('catégorie du robot perdue : ' + JSON.stringify(s1 && s1.categorie));
+if (s2 && !s2.categorie) ok('catégorie inconnue -> ignorée (vide)');
+else fail('catégorie parasite enregistrée : ' + JSON.stringify(s2 && s2.categorie));
+
+/* d) compteur de visites : total anonyme, lecture protégée.
+   On note le total d'avant pour le remettre comme avant à la fin :
+   le site ne compte que de vraies visites, pas nos essais. */
+let visitesAvant = null;
+try {
+  const { Client } = await import('pg');
+  const cliV = new Client({ connectionString: env.DATABASE_URL });
+  await cliV.connect();
+  const av = await cliV.query(`select total, dernier_le from compteur_visites where id = true`);
+  visitesAvant = av.rows[0] || null;
+  await cliV.end();
+} catch { visitesAvant = null; }
+
+r = await appel('/visites', { method: 'POST' });
+if (r.status === 200) ok('POST /visites -> 200 (une visite comptée)');
+else fail('POST /visites -> ' + r.status);
+
+r = await appel('/admin/visites');
+if (r.status === 401) ok('GET /admin/visites sans jeton -> 401');
+else fail('GET /admin/visites sans jeton -> ' + r.status);
+
+r = await appel('/admin/visites', { headers: ADMIN });
+const vis = r.status === 200 ? await r.json() : {};
+if (r.status === 200 && Number(vis.total) >= 1) {
+  ok('GET /admin/visites -> 200, total ' + vis.total + ' (anonyme : ni nom, ni adresse IP)');
+} else {
+  fail('GET /admin/visites -> ' + r.status + ' ' + JSON.stringify(vis));
+}
+
+/* ================= 4. PROPRETÉ ================= */
 try {
   const { Client } = await import('pg');
   const client = new Client({ connectionString: env.DATABASE_URL });
@@ -173,6 +254,27 @@ try {
   const totalFinal = total.rows[0].n;
   if (totalFinal >= Object.keys(avant).length) ok('les vrais compteurs sont intacts (' + totalFinal + ' cibles)');
   else fail('des compteurs ont disparu');
+
+  /* souvenirs créés par les tests Étape 11 : supprimés (ce ne sont
+     que des lignes de test, aucune donnée d'invité réel) */
+  await client.query(`delete from souvenirs where auteur = 'Test Étape 11'`);
+  const reste = await client.query(`select count(*)::int as n from souvenirs where auteur = 'Test Étape 11'`);
+  if (reste.rows[0].n === 0) ok('souvenirs de test Étape 11 supprimés');
+  else fail('souvenirs de test restants : ' + reste.rows[0].n);
+
+  /* le compteur de visites retrouve exactement sa valeur d'avant */
+  if (visitesAvant) {
+    await client.query(`update compteur_visites set total = $1, dernier_le = $2 where id = true`,
+                       [visitesAvant.total, visitesAvant.dernier_le]);
+    const apres = await client.query(`select total from compteur_visites where id = true`);
+    if (String(apres.rows[0].total) === String(visitesAvant.total)) {
+      ok('compteur de visites remis à sa valeur d\'avant (' + apres.rows[0].total + ')');
+    } else {
+      fail('compteur de visites non restauré : ' + apres.rows[0].total);
+    }
+  } else {
+    fail('valeur initiale du compteur inconnue (restauration impossible)');
+  }
   await client.end();
 } catch (e) {
   fail('nettoyage impossible : ' + e.message);

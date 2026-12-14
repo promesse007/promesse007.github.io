@@ -290,6 +290,14 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
 .mod-infos { flex:1; min-width:0; }
 .mod-legende { font-weight:700; color:var(--encre); margin:0 0 4px; line-height:1.4; }
 .mod-meta { font-size:.78rem; color:var(--texte-doux); margin:0; line-height:1.6; }
+.mod-robot {
+  display:inline-block; margin:6px 0 0; padding:2px 10px;
+  font-size:.76rem; line-height:1.6;
+  color:var(--bordeaux, #8A6B33);
+  background:rgba(201,162,39,.16);
+  border:1px solid rgba(201,162,39,.55);
+  border-radius:999px;
+}
 .mod-actions { flex:none; text-align:right; }
 @media (max-width: 620px) {
   .mod-ligne { flex-wrap:wrap; }
@@ -356,6 +364,7 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
       <div class="carte-stat"><p class="nb" id="nb-locals">–</p><p class="lbl">Photos locales</p><p class="note">ajoutées depuis cet appareil</p></div>
       <div class="carte-stat"><p class="nb" id="nb-invites">–</p><p class="lbl">Invités ajoutés manuellement</p><p class="note">Les réponses en ligne sont dans « Invités »</p></div>
       <div class="carte-stat"><p class="nb" id="nb-date">–</p><p class="lbl">Mariage civil</p><p class="note">Mairie de Talangaï — 10h00</p></div>
+      <div class="carte-stat"><p class="nb" id="nb-visites">–</p><p class="lbl">Visites du site</p><p class="note">anonyme — sans nom ni adresse IP</p></div>
     </div>
     <div class="carte">
       <h2>Actions rapides</h2>
@@ -857,6 +866,12 @@ window.__demarrerAdmin = function () {
       $('#nb-locals').textContent = '0';
       dash();
     });
+    /* compteur de visites : un simple total, anonyme (aucun nom,
+       aucune adresse IP n'est collecté ni conservé) */
+    fetch(URL_API + '/admin/visites', { headers: entetesModo(), cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('réponse ' + r.status); return r.json(); })
+      .then(function (v) { $('#nb-visites').textContent = Number(v.total || 0).toLocaleString('fr-FR'); })
+      .catch(function () { $('#nb-visites').textContent = '—'; });
   }
 
   /* ========== PHOTOS ========== */
@@ -1293,6 +1308,19 @@ window.__demarrerAdmin = function () {
     meta.className = 'mod-meta';
     meta.textContent = morceaux.join(' · ');
     infos.appendChild(meta);
+
+    /* Le robot de visages a regardé cette photo sur le téléphone de
+       l'invité : on affiche son rangement proposé, en plus. */
+    if (s.categorie) {
+      var nomCat = s.categorie;
+      for (var ci = 0; ci < CATS.length; ci++) {
+        if (CATS[ci].id === s.categorie) { nomCat = CATS[ci].nom; break; }
+      }
+      var badge = document.createElement('p');
+      badge.className = 'mod-robot';
+      badge.textContent = '\u{1F916} Le robot a vu : « ' + nomCat + ' »';
+      infos.appendChild(badge);
+    }
     ligne.appendChild(infos);
 
     var actions = document.createElement('div');

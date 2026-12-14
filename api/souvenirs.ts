@@ -57,6 +57,14 @@ const FENETRE_ESSAIS = Number(process.env.ADMIN_FENETRE_ESSAIS_MS || 10 * 60 * 1
 const TAILLE_MAX = 8 * 1024 * 1024;          // 8 Mo par photo
 const MIME_OK = new Set(["image/jpeg", "image/png", "image/webp"]);
 
+/* Catégories de l'album (identifiants de galerie.js). Le robot de
+   visages en propose une à l'invité, analysée sur SON téléphone :
+   on ne retient ici que ces identifiants, jamais rien d'autre. */
+const CATS_OK = new Set([
+  "preparatifs", "portraits", "civil", "familles", "amis",
+  "joie", "groupe", "festivites", "meilleurs",
+]);
+
 /* ---------- CORS : le site peut être servi de plusieurs domaines ---------- */
 function cors() {
   return {
@@ -280,6 +288,13 @@ app.post("/souvenirs", async (c) => {
     return c.json({ erreur: "Date invalide (format attendu : année-mois-jour)." }, 400);
   }
 
+  /* Rangement proposé par le robot de visages : l'invité l'a fait
+     analyser sur son propre téléphone (aucune image n'est envoyée
+     pour l'analyse). On ne garde qu'un identifiant de catégorie
+     connu — tout autre valeur est ignorée. */
+  const categorieBrute = String(formulaire.categorie || "").trim().toLowerCase();
+  const categorie = CATS_OK.has(categorieBrute) ? categorieBrute : "";
+
   const fichier = formulaire.photo;
   let type: "photo" | "texte" = "texte";
   let photoDonnees: Buffer | null = null;
@@ -307,10 +322,10 @@ app.post("/souvenirs", async (c) => {
   }
 
   const r = await pool.query(
-    `insert into souvenirs (auteur, type, photo_donnees, photo_type, legende, moment, date_prise)
-     values ($1, $2, $3, $4, $5, $6, $7)
+    `insert into souvenirs (auteur, type, photo_donnees, photo_type, legende, moment, date_prise, categorie)
+     values ($1, $2, $3, $4, $5, $6, $7, $8)
      returning id, cree_le`,
-    [auteur, type, photoDonnees, photoType, legende, moment, datePrise || null]
+    [auteur, type, photoDonnees, photoType, legende, moment, datePrise || null, categorie || null]
   );
 
   return c.json(
@@ -323,7 +338,7 @@ app.post("/souvenirs", async (c) => {
 /* ============ GET /souvenirs — les PUBLIÉS, pour tout le monde ============ */
 app.get("/souvenirs", async (c) => {
   const r = await pool.query(
-    `select id, auteur, type, legende, moment,
+    `select id, auteur, type, legende, moment, categorie,
             to_char(date_prise, 'YYYY-MM-DD') as date_prise,
             cree_le
        from souvenirs
@@ -337,6 +352,7 @@ app.get("/souvenirs", async (c) => {
     legende: s.legende || "",
     moment: s.moment || "",
     date_prise: s.date_prise || "",
+    categorie: s.categorie || "",
     cree_le: s.cree_le,
     photo_url: s.type === "photo" ? "/photo/" + s.id : null,
   })));
@@ -374,6 +390,44 @@ function gardeAdmin(c: any, suite: () => any) {
 /* ============ GET /admin/session — le jeton est-il encore bon ? ============ */
 app.get("/admin/session", (c) =>
   gardeAdmin(c, () => c.json({ ok: true }, 200, { "Cache-Control": "no-store" }))
+);
+
+/* ============ POST /visites — compteur de visites (public) ============
+   Un simple nombre, rien d'autre : ni adresse IP, ni nom, ni
+   identifiant d'appareil n'est envoyé ni conservé. Le site n'en
+   envoie qu'une seule fois par session de navigation (script.js). */
+app.post("/visites", async (c) => {
+  try {
+    await pool.query(
+      `insert into compteur_visites (id, total, dernier_le)
+       values (true, 1, now())
+       on conflict (id) do update
+         set total = compteur_visites.total + 1, dernier_le = now()`
+    );
+  } catch {
+    /* table absente : le site continue tranquillement, sans compteur */
+    return c.json({ ok: false }, 503, { "Cache-Control": "no-store" });
+  }
+  return c.json({ ok: true }, 200, { "Cache-Control": "no-store" });
+});
+
+/* ============ GET /admin/visites — le total (admin) ============ */
+app.get("/admin/visites", async (c) =>
+  gardeAdmin(c, async () => {
+    try {
+      const r = await pool.query(`select total, dernier_le from compteur_visites where id = true`);
+      return c.json(
+        {
+          total: r.rows.length ? Number(r.rows[0].total) : 0,
+          dernier_le: r.rows.length ? r.rows[0].dernier_le : null,
+        },
+        200,
+        { "Cache-Control": "no-store" }
+      );
+    } catch {
+      return c.json({ erreur: "Compteur indisponible." }, 503);
+    }
+  })
 );
 
 /* ============ POST /admin/mot-de-passe — changement côté serveur ============
@@ -420,7 +474,7 @@ app.post("/admin/mot-de-passe", async (c) =>
 app.get("/admin/souvenirs", async (c) =>
   gardeAdmin(c, async () => {
     const r = await pool.query(
-      `select id, auteur, type, legende, moment, statut,
+      `select id, auteur, type, legende, moment, statut, categorie,
               to_char(date_prise, 'YYYY-MM-DD') as date_prise,
               cree_le, modere_le,
               (photo_donnees is not null and statut = 'attente') as apercu_attente
@@ -434,6 +488,7 @@ app.get("/admin/souvenirs", async (c) =>
       legende: s.legende || "",
       moment: s.moment || "",
       date_prise: s.date_prise || "",
+      categorie: s.categorie || "",
       statut: s.statut,
       cree_le: s.cree_le,
       modere_le: s.modere_le,
