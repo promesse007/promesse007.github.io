@@ -2868,12 +2868,129 @@
   }, 60000);
 
   /* ==========================================================
+     18. NOS VIDÉOS — section dédiée (Étape 12)
+     ----------------------------------------------------------
+     window.VIDEOS (galerie.js) décrit les vidéos : la grille
+     n'affiche QUE l'image d'aperçu, la vidéo ne se télécharge
+     qu'au clic de l'invité (forfait mobile préservé). La
+     lecture se fait dans une fenêtre, flèches ‹ › comprises.
+     ========================================================== */
+  var lecteurVideo = { index: 0, ouvert: false, init: false };
+
+  function construireVideos() {
+    var grille = $('#grille-videos');
+    if (!grille) return;
+    var liste = window.VIDEOS || [];
+    grille.innerHTML = '';
+    var vide = $('#videos-vide');
+    if (vide) vide.hidden = liste.length > 0;
+    grille.hidden = liste.length === 0;
+    if (!liste.length) return;
+
+    liste.forEach(function (v, i) {
+      var carte = document.createElement('button');
+      carte.type = 'button';
+      carte.className = 'video-carte';
+      carte.setAttribute('aria-label', 'Lire la vidéo : ' + (v.titre || 'Notre invitation'));
+
+      var img = document.createElement('img');
+      img.src = v.poster || '';
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      carte.appendChild(img);
+
+      var pastille = document.createElement('span');
+      pastille.className = 'video-lecture';
+      pastille.setAttribute('aria-hidden', 'true');
+      pastille.textContent = '\u25B6';
+      carte.appendChild(pastille);
+
+      var titre = document.createElement('span');
+      titre.className = 'video-titre';
+      titre.textContent = v.titre || '';
+      carte.appendChild(titre);
+
+      if (v.texte) {
+        var texte = document.createElement('span');
+        texte.className = 'video-texte';
+        texte.textContent = v.texte;
+        carte.appendChild(texte);
+      }
+
+      carte.addEventListener('click', function () { ouvrirVideo(i); });
+      grille.appendChild(carte);
+    });
+  }
+
+  function initLecteur() {
+    if (lecteurVideo.init) return;
+    lecteurVideo.init = true;
+    var boite = $('#lecteur-video');
+    if (!boite) return;
+    $('#lecteur-fermer').addEventListener('click', fermerVideo);
+    /* clic en dehors du cadre vidéo → fermer (comme la visionneuse) */
+    boite.addEventListener('click', function (e) {
+      if (e.target === boite) fermerVideo();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lecteurVideo.ouvert) return;
+      if (e.key === 'Escape')     fermerVideo();
+      if (e.key === 'ArrowRight') ouvrirVideo(lecteurVideo.index + 1);
+      if (e.key === 'ArrowLeft')  ouvrirVideo(lecteurVideo.index - 1);
+    });
+    /* fin de la vidéo : on laisse l'invité sur la dernière image,
+       le lecteur natif propose la relecture */
+  }
+
+  function ouvrirVideo(i) {
+    var liste = window.VIDEOS || [];
+    if (!liste.length) return;
+    initLecteur();
+    var boite = $('#lecteur-video');
+    var media = $('#lecteur-media');
+    var legende = $('#lecteur-legende');
+    if (!boite || !media) return;
+
+    lecteurVideo.index = (i + liste.length) % liste.length;
+    var v = liste[lecteurVideo.index];
+
+    media.poster = v.poster || '';
+    media.src = v.src;
+    if (legende) legende.textContent = v.texte || v.titre || '';
+    boite.hidden = false;
+    lecteurVideo.ouvert = true;
+    document.body.style.overflow = 'hidden';
+    $('#lecteur-fermer').focus();
+    /* lecture immédiate : le geste de l'invité l'autorise ;
+       si le navigateur refuse, les commandes restent visibles */
+    var p = media.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  function fermerVideo() {
+    var boite = $('#lecteur-video');
+    var media = $('#lecteur-media');
+    lecteurVideo.ouvert = false;
+    if (boite) boite.hidden = true;
+    if (media) {
+      media.pause();
+      /* on retire la source : le téléchargement s'arrête net,
+         même si l'invité ferme au milieu de la vidéo */
+      media.removeAttribute('src');
+      media.load();
+    }
+    document.body.style.overflow = '';
+  }
+
+  /* ==========================================================
      19. DÉMARRAGE
      ========================================================== */
   initRecherche();
   initBoutonHaut();
   initReglages();
   rafraichirAlbum();
+  construireVideos();
   initFilm();
   rafraichirSouvenirs();   /* fil des nouveautés + mur de messages */
 

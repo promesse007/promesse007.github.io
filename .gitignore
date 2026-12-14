@@ -1,5 +1,10 @@
-﻿# fichiers privés : restent sur l'ordinateur, ne sont pas publiés
-video/
+﻿# fichiers privés : restent sur l'ordinateur, ne sont pas publiés.
+# Exception (Étape 12) : les vidéos du site publiées sur l'album.
+video/*
+!video/invitation.mp4
+!video/invitation-apercu.webp
+!video/invitation-apercu-720.webp
+!video/souvenirs.mp4
 correspondance-photos-studio.txt
 *.psd
 *.crea

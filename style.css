@@ -706,6 +706,58 @@ section.zone:nth-of-type(even) .recit-bloc { background: var(--creme); }
   padding: 2px 8px; border-radius: 6px; font-size: .9rem;
 }
 
+/* ---------- Nos vidéos (section dédiée — Étape 12) ----------
+   La grille n'affiche que l'image d'aperçu : la vidéo ne se
+   télécharge qu'au clic de l'invité (forfait mobile préservé). */
+.grille-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  margin-top: 34px;
+}
+.video-carte {
+  position: relative; display: block; width: 100%;
+  padding: 0; border: 0; text-align: left;
+  border-radius: 14px; overflow: hidden;
+  background: linear-gradient(150deg, var(--beige), var(--beige-foncé));
+  box-shadow: var(--ombre);
+  cursor: pointer;
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.video-carte:hover { transform: translateY(-5px); box-shadow: var(--ombre-forte); }
+.video-carte img {
+  display: block; width: 100%; height: auto; aspect-ratio: 9 / 16;
+  object-fit: cover;
+  transition: transform 1.2s ease;
+}
+.video-carte:hover img { transform: scale(1.05); }
+.video-lecture {
+  position: absolute; top: 50%; left: 50%; z-index: 2;
+  transform: translate(-50%, -50%);
+  width: 68px; height: 68px; border-radius: 50%;
+  display: grid; place-items: center;
+  padding-left: 5px;              /* recentre optiquement le ▶ */
+  background: rgba(251,245,236,.92);
+  color: var(--bordeaux-texte, var(--bordeaux));
+  font-size: 1.6rem; line-height: 1;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  border: 1px solid rgba(201,162,39,.65);
+  transition: transform .3s ease, background .3s ease;
+}
+.video-carte:hover .video-lecture {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: var(--dore); color: var(--sur-or);
+}
+.video-titre {
+  display: block; padding: 14px 16px 4px;
+  font-family: var(--titre); font-size: 1.12rem;
+  color: var(--bordeaux-texte, var(--bordeaux));
+}
+.video-texte {
+  display: block; padding: 0 16px 16px;
+  color: var(--texte-doux); font-size: .9rem; line-height: 1.55;
+}
+
 /* ---------- Famille & invités ---------- */
 .bloc-famille { margin-bottom: 46px; }
 .bloc-famille:last-child { margin-bottom: 0; }
@@ -970,6 +1022,40 @@ html[data-theme="noiretblanc"] .carte-souvenir img { filter: grayscale(1); }
   cursor: pointer; transition: background .25s ease;
 }
 #vision-fermer:hover { background: var(--dore); color: var(--sur-or); }
+
+/* ==========================================================
+   LECTEUR VIDÉO (section « Nos vidéos » — Étape 12)
+   ========================================================== */
+#lecteur-video {
+  position: fixed; inset: 0; z-index: 125;
+  display: flex;
+  align-items: center; justify-content: center;
+  background: rgba(28, 22, 14, .96);
+  padding: 18px;
+}
+#lecteur-video[hidden] { display: none; }
+.lecteur-contenu { position: relative; max-width: 460px; width: 100%; text-align: center; }
+.lecteur-contenu video {
+  width: 100%; max-height: 80vh;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 24px 70px rgba(0,0,0,.55);
+  border: 1px solid rgba(201,162,39,.5);
+}
+.lecteur-legende {
+  margin-top: 14px; color: #F5E7D6;
+  font-family: var(--titre); font-size: 1.02rem; line-height: 1.5;
+}
+#lecteur-fermer {
+  position: absolute; top: -54px; right: 0;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(201,162,39,.6);
+  background: rgba(255,253,250,.1);
+  color: #F5E7D6; font-size: 1.2rem;
+  display: grid; place-items: center;
+  cursor: pointer; transition: background .25s ease;
+}
+#lecteur-fermer:hover { background: var(--dore); color: var(--sur-or); }
 
 /* ==========================================================
    ANIMATIONS AU DÉFILEMENT

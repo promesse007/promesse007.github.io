@@ -94,6 +94,28 @@ const appel = (chemin, options = {}) =>
 
 const ip = (n) => ({ 'x-forwarded-for': `203.0.113.${n}` });
 
+/* --- le mot de passe de test doit être celui de la base ---
+   Le serveur lit admin_config d'abord (l'admin a changé son mot
+   de passe depuis l'administration, la ligne existe donc). On
+   sauvegarde la vraie ligne, on pose l'empreinte de test, puis
+   le bloc finally en fin de fichier remet la ligne réelle. */
+let ligneOriginale = null;
+{
+  const { Client } = await import('pg');
+  const client = new Client({ connectionString: env.DATABASE_URL });
+  await client.connect();
+  const avant = await client.query('select mdp_pbkdf2 from admin_config where id = true');
+  ligneOriginale = avant.rows.length ? avant.rows[0].mdp_pbkdf2 : null;
+  await client.query(
+    `insert into admin_config (id, mdp_pbkdf2, maj_le)
+     values (true, $1, now())
+     on conflict (id) do update set mdp_pbkdf2 = excluded.mdp_pbkdf2, maj_le = now()`,
+    [`${SEL_TEST}:${EMPREINTE_TEST}:120000`]
+  );
+  await client.end();
+  ok('mot de passe de test en base (ligne réelle sauvegardée)');
+}
+
 /* --- garde des routes admin --- */
 let r = await appel('/admin/souvenirs');
 if (r.status === 401) ok('GET /admin/souvenirs sans entête -> 401');
@@ -195,15 +217,10 @@ r = await appel('/admin/connexion', {
 if (r.status === 200) ok('après expiration du blocage : le bon mot de passe passe');
 else fail('après expiration -> ' + r.status);
 
-/* --- changement de mot de passe (aller-retour, puis restauration) --- */
-let ligneOriginale = null;
+/* --- changement de mot de passe (aller-retour, puis restauration) ---
+   ligneOriginale (la vraie ligne de l'admin) a été sauvegardée au
+   début : le bloc finally ci-dessous la remet exactement en place. */
 try {
-  const { Client } = await import('pg');
-  const client = new Client({ connectionString: env.DATABASE_URL });
-  await client.connect();
-  const avant = await client.query('select mdp_pbkdf2 from admin_config where id = true');
-  ligneOriginale = avant.rows.length ? avant.rows[0].mdp_pbkdf2 : null;
-
   const entetes = { 'Content-Type': 'application/json', 'X-Admin-Jeton': jeton, ...ip(13) };
 
   r = await appel('/admin/mot-de-passe', {

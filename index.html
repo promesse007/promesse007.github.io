@@ -56,7 +56,7 @@
 <link rel="stylesheet" href="polices.css">
 <!-- photo de fond de l'accueil : découverte immédiate (sinon elle attend la CSS) -->
 <link rel="preload" as="image" href="images/galerie/studio-42.webp" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=premium-blanc-or-20261214-1">
+<link rel="stylesheet" href="style.css?v=premium-blanc-or-20261214-2">
 </head>
 <body>
 
@@ -99,6 +99,7 @@
     <li><a href="#histoire">Notre histoire</a></li>
     <li><a href="#portraits">Les mariés</a></li>
     <li><a href="#galerie">Galerie</a></li>
+    <li><a href="#videos">Vidéos</a></li>
     <li><a href="livre.html">Le livre</a></li>
     <li><a href="#famille">Famille &amp; invités</a></li>
     <li><a href="#instants-souvenirs">Vidéos &amp; souvenirs</a></li>
@@ -313,6 +314,27 @@
   </section>
 
   <!-- ==========================================================
+       NOS VIDÉOS (section dédiée — Étape 12)
+       Les vidéos s'ajoutent dans window.VIDEOS (galerie.js) :
+       src, poster, titre, texte. Lecture au clic uniquement.
+       ========================================================== -->
+  <section id="videos" class="zone">
+    <div class="contour">
+      <div class="centre">
+        <p class="surtitre">À regarder ensemble</p>
+        <h2 class="titre">Nos vidéos</h2>
+        <p class="sous-titre">Notre invitation et les films du mariage, à retrouver d'un seul clic.</p>
+        <div class="separateur">&#9829;</div>
+      </div>
+      <div class="grille-videos" id="grille-videos"><!-- rempli par script.js --></div>
+      <div class="galerie-vide" id="videos-vide" hidden>
+        <div class="grand">&#127916;</div>
+        <p>Les vidéos arriveront très bientôt — revenez nous voir.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
        FAMILLE & INVITÉS
        ========================================================== -->
   <section id="famille" class="zone">
@@ -496,6 +518,19 @@
     <button class="vision-bouton vision-suivant" id="vision-suivant" type="button" title="Photo suivante" aria-label="Photo suivante">&#10095;</button>
   </div>
 </div>
+
+<!-- ==========================================================
+     LECTEUR VIDÉO (section « Nos vidéos » — Étape 12)
+     Lecture au clic uniquement : rien ne se télécharge avant.
+     ========================================================== -->
+<div id="lecteur-video" hidden role="dialog" aria-modal="true" aria-label="Lecteur vidéo">
+  <div class="lecteur-contenu">
+    <button id="lecteur-fermer" type="button" title="Fermer (Échap)" aria-label="Fermer">&#10005;</button>
+    <video id="lecteur-media" controls playsinline preload="metadata"></video>
+    <p class="lecteur-legende" id="lecteur-legende"></p>
+  </div>
+</div>
+
 <!-- Barre de message (annonces discrètes du site) -->
 <div id="message-flottant" hidden></div>
 

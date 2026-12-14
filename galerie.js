@@ -188,3 +188,28 @@ window.PHOTOS = [
 ];
 
 /* Les photos sont ajoutées par le propriétaire depuis l'administration. */
+
+/* ============================================================
+   NOS VIDÉOS (Étape 12)
+   ------------------------------------------------------------
+   C'EST LE SEUL FICHIER À MODIFIER POUR AJOUTER UNE VIDÉO.
+   1. Copiez votre fichier .mp4 dans le dossier  video/
+   2. Ajoutez une ligne ci-dessous (modèle) :
+        src     : le chemin de la vidéo (.mp4, format vertical
+                  ou paysage, H.264 — le navigateur gère partout)
+        poster  : l'image d'aperçu affichée dans la grille
+                  (ffmpeg -ss 4 -i video.mp4 -frames:v 1 apercu.jpg)
+        titre   : le titre affiché sous la vignette
+        texte   : une phrase courte (facultatif)
+   3. Enregistrez, puis actualisez le navigateur (F5).
+   La vidéo ne se télécharge qu'au clic de l'invité : la grille
+   n'affiche que l'image d'aperçu (aucun forfait gaspillé).
+   ============================================================ */
+window.VIDEOS = [
+  {
+    src: 'video/invitation.mp4',
+    poster: 'video/invitation-apercu.webp',
+    titre: 'Notre invitation',
+    texte: 'Bosseno Josiane & Olakiba Armand — 10 & 12 décembre 2026, Brazzaville'
+  }
+];
