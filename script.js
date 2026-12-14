@@ -588,30 +588,48 @@
     if (!images.length) return;
 
     var IA = window.AssistantImage || null;
-    var disponible = !!(IA && IA.suggerer);
+    var V = window.Visages || null;
     var enLigne = navigator.onLine;
-    if (disponible && enLigne) {
+
+    if (V && V.analyser) {
+      floater('Robot de rangement : lecture des visages et de l\'humeur de ' +
+        images.length + ' photo(s) sur cet appareil…', 60000);
+    } else if (IA && IA.suggerer && enLigne) {
       floater('Assistant intelligent : lecture des ' + images.length + ' photo(s)…', 20000);
     }
 
-    var resume = { ajoutees: 0, categories: {}, exemples: [], avecIA: 0 };
+    var resume = { ajoutees: 0, categories: {}, exemples: [], avecVisages: 0, avecIA: 0 };
     var suite = Promise.resolve();
 
     images.forEach(function (f) {
       suite = suite.then(function () {
         return reduire(f, 1100);
       }).then(function (src) {
-        if (disponible && enLigne) {
-          return IA.suggerer(src).then(function (s) {
-            return { src: src, cat: s.cat, classe: s.classe || '' };
-          }).catch(function () {
-            return { src: src, cat: 'meilleurs', classe: '' };
-          });
-        }
-        return { src: src, cat: 'meilleurs', classe: '' };
+        /* 1) le robot des visages (sur l'appareil) : visages,
+              humeur, visage connu ou nouvelle face */
+        var analyse = (V && V.analyser)
+          ? V.analyser(src).catch(function () { return null; })
+          : Promise.resolve(null);
+
+        return analyse.then(function (v) {
+          if (v && v.cat) {
+            return { src: src, cat: v.cat, classe: '', visages: v.detail };
+          }
+          /* 2) repli : l'assistant de scène (scène/objets) */
+          if (IA && IA.suggerer && enLigne) {
+            return IA.suggerer(src).then(function (s) {
+              return { src: src, cat: s.cat, classe: s.classe || '', visages: null };
+            }).catch(function () {
+              return { src: src, cat: 'meilleurs', classe: '', visages: null };
+            });
+          }
+          /* 3) hors ligne sans visage lisible : à classer à la main */
+          return { src: src, cat: 'meilleurs', classe: '', visages: null };
+        });
       }).then(function (r) {
         resume.categories[r.cat] = (resume.categories[r.cat] || 0) + 1;
         resume.ajoutees++;
+        if (r.visages) resume.avecVisages++;
         if (r.classe) { resume.exemples.push(r.classe); resume.avecIA++; }
         return enregistrerPhotoLocale({
           id: 'local-' + Date.now() + '-' + Math.round(Math.random() * 1e6),
@@ -630,11 +648,14 @@
         return nomCategorie(id) + ' : ' + resume.categories[id];
       });
       var texte = resume.ajoutees + ' photo(s) ajoutée(s) sur cet appareil — ' + parties.join(', ') + '.';
-      if (resume.avecIA) {
+      if (resume.avecVisages) {
+        texte += ' Classement automatique par la reconnaissance de visages ' +
+          '(nouvelle face → invités, sourire → joie, 4 visages et plus → groupe).';
+      } else if (resume.avecIA) {
         texte += ' Rangement automatique par l\'assistant intelligent' +
           (resume.exemples.length ? ' (sujet reconnu : « ' + resume.exemples[0] + ' »)' : '') + '.';
       } else {
-        texte += ' L\'assistant intelligent n\'a pas pu analyser (pas de connexion Internet) : voyez le studio pour les classer.';
+        texte += ' L\'assistant n\'a pas pu analyser (pas de connexion Internet) : voyez le studio pour les classer.';
       }
       if (resume.categories.meilleurs) {
         texte += ' Une correction manuelle reste possible dans le studio.';
@@ -2102,10 +2123,24 @@
       });
     }
 
-    /* --- les dernières photos rangées dans l'album --- */
+    /* --- les dernières photos rangées dans l'album ---
+       On regroupe par catégorie : une seule entrée (un seul titre)
+       par rubrique, au lieu d'afficher « Photos de groupe » ou
+       « Moments de joie » autant de fois qu'il y a de photos. */
     if (photos.length) {
-      groupe('Les dernières photos de l\u2019album');
+      var blocs = [];
+      var rangs = {};
       photos.forEach(function (p) {
+        var id = p.cat || 'meilleurs';
+        if (!rangs[id]) {
+          rangs[id] = { cat: id, photos: [] };
+          blocs.push(rangs[id]);
+        }
+        rangs[id].photos.push(p);
+      });
+
+      groupe('Les dernières photos de l\u2019album');
+      blocs.forEach(function (bloc) {
         var item = document.createElement('li');
         item.className = 'fil-entree apparait';
 
@@ -2113,27 +2148,43 @@
         bouton.type = 'button';
         bouton.className = 'fil-ouvrir';
 
+        /* une seule vignette (la plus récente) + un compteur :
+           la largeur reste celle d'avant, rien ne déborde sur 360 px */
+        var vignette = document.createElement('span');
+        vignette.className = 'fil-vignettes';
+
         var img = document.createElement('img');
-        poserPhoto(img, p.src, { sizes: '76px' });
+        poserPhoto(img, bloc.photos[0].src, { sizes: '76px' });
         img.alt = '';
         img.loading = 'lazy';
         img.decoding = 'async';
-        bouton.appendChild(img);
+        vignette.appendChild(img);
+
+        if (bloc.photos.length > 1) {
+          var plus = document.createElement('span');
+          plus.className = 'fil-plus';
+          plus.setAttribute('aria-hidden', 'true');
+          plus.textContent = '+' + (bloc.photos.length - 1);
+          vignette.appendChild(plus);
+        }
+        bouton.appendChild(vignette);
 
         var texte = document.createElement('span');
         texte.className = 'fil-texte';
 
         var titre = document.createElement('span');
         titre.className = 'fil-titre';
-        titre.textContent = nomCategorie(p.cat);
+        titre.textContent = nomCategorie(bloc.cat);
 
         var corps = document.createElement('span');
         corps.className = 'fil-corps';
-        corps.textContent = p.legende || 'Une photo de plus dans notre album.';
+        corps.textContent = bloc.photos[0].legende || 'Une photo de plus dans notre album.';
 
         var quand = document.createElement('span');
         quand.className = 'fil-quand';
-        quand.textContent = 'Cliquez pour l\u2019agrandir';
+        quand.textContent = (bloc.photos.length > 1
+          ? bloc.photos.length + ' photos · '
+          : '') + 'Voir l\u2019album';
 
         texte.appendChild(titre);
         texte.appendChild(corps);
@@ -2141,8 +2192,7 @@
         bouton.appendChild(texte);
 
         bouton.addEventListener('click', function () {
-          var i = galerie.liste.indexOf(p);
-          if (i >= 0) ouvrirVisionneuse(i, true);
+          ouvrirAlbum(bloc.cat);
         });
 
         item.appendChild(bouton);

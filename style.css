@@ -1558,6 +1558,21 @@ html[data-theme="bordeaux"] #accueil::after {
   border-radius: 10px; border: 1px solid rgba(201,162,39,.35);
   background: linear-gradient(150deg, var(--beige), var(--beige-foncé));
 }
+/* vignette unique + compteur « +2 » pour une catégorie à plusieurs photos */
+.fil-vignettes {
+  position: relative; flex: 0 0 auto;
+  width: 76px; height: 76px;
+}
+.fil-vignettes img { position: absolute; top: 0; left: 0; }
+.fil-plus {
+  position: absolute; right: -8px; bottom: -8px;
+  min-width: 26px; height: 26px; padding: 0 6px;
+  display: grid; place-items: center;
+  border-radius: 13px;
+  background: var(--blanc); color: var(--dore-texte);
+  border: 1px solid rgba(201,162,39,.5);
+  font-size: .72rem; font-weight: 700; line-height: 1;
+}
 .fil-pastille {
   flex: 0 0 auto;
   display: grid; place-items: center;
@@ -1726,7 +1741,7 @@ html[data-theme="bordeaux"] #accueil::after {
   .barre-galerie { gap: 10px; }
   .barre-galerie .bouton-film { flex: 1 1 240px; margin: 0; }
   .fil-ouvrir { gap: 12px; padding: 12px 14px; }
-  .fil-ouvrir img, .fil-pastille { width: 64px; height: 64px; }
+  .fil-ouvrir img, .fil-pastille, .fil-vignettes { width: 64px; height: 64px; }
   .fil-corps { font-size: .97rem; }
   .actions-mariage { gap: 10px; }
   .action-mariage { flex: 1 1 250px; }

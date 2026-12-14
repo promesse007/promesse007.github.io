@@ -416,6 +416,7 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
         <div>
           <label>Catégorie de classement</label>
           <select id="sou-cat"></select>
+          <p class="descr" id="sou-analyse" style="min-height:0"></p>
         </div>
       </div>
       <label>Légende commune (facultatif — une seule pour tout le lot)</label>
@@ -705,6 +706,8 @@ ul.actions-rapides { list-style:none; display:flex; flex-wrap:wrap; gap:10px; }
 <script src="galerie.js"></script>
 <script src="livre-data.js"></script>
 <script src="site-content.js"></script>
+<script src="intelligence.js"></script>
+<script src="visages.js"></script>
 <script>
 /* Toute la logique de l'administration est enfermée dans __demarrerAdmin :
    elle ne démarre QUE quand le cadenas a déverrouillé l'accès. */
@@ -1097,6 +1100,85 @@ window.__demarrerAdmin = function () {
     }
   });
 
+  /* ---------- Le robot lit les visages ----------
+     Dès que vous choisissez des photos, l'assistant analyse les
+     images sur cet appareil (aucun envoi sur Internet) et pré-remplit
+     la catégorie : nouvelle face → invités, famille connue → familles,
+     sourire → joie, 4 visages et plus → photos de groupe. */
+  var catChoisieManuellement = false;
+  $('#sou-cat').addEventListener('change', function () { catChoisieManuellement = true; });
+
+  function analyserLot(fichiers) {
+    var note = $('#sou-analyse');
+    if (!note) return;
+    catChoisieManuellement = false;
+
+    if (!window.Visages || !window.Visages.analyser) {
+      note.textContent = 'Choisissez la catégorie à la main (robot de visages indisponible).';
+      return;
+    }
+    note.textContent = 'Le robot regarde les visages et l\'humeur sur cet appareil…';
+
+    var echantillon = (fichiers || []).slice(0, 3);   /* 3 photos suffisent pour proposer */
+    var compte = {};
+    var premiereDonnee = null;
+    var suite = Promise.resolve();
+
+    echantillon.forEach(function (f) {
+      suite = suite.then(function () {
+        return reduire(f).then(function (data) {
+          if (!premiereDonnee) premiereDonnee = data;
+          return window.Visages.analyser(data);
+        }).catch(function () { return null; }).then(function (v) {
+          if (v && v.cat) compte[v.cat] = (compte[v.cat] || 0) + 1;
+        });
+      });
+    });
+
+    suite.then(function () {
+      var meilleur = null;
+      Object.keys(compte).forEach(function (c) {
+        if (!meilleur || compte[c] > compte[meilleur]) meilleur = c;
+      });
+
+      if (!meilleur) {
+        if (catChoisieManuellement) return;
+        /* aucun visage net : on demande à l'assistant de scène
+           (objets, décor) de proposer un rangement */
+        if (premiereDonnee && window.AssistantImage && window.AssistantImage.suggerer) {
+          note.textContent = 'Pas de visage net : le robot regarde la scène…';
+          window.AssistantImage.suggerer(premiereDonnee).then(function (s) {
+            if (catChoisieManuellement) return;
+            if (s && s.cat) {
+              $('#sou-cat').value = s.cat;
+              note.textContent = 'Pas de visage lisible — proposition d\'après la scène (« ' +
+                (s.classe || 'sujet') + ' ») : « ' + nomCategorie(s.cat) + ' ».';
+            } else {
+              note.textContent = 'Aucun visage ni scène reconnus : choisissez la catégorie à la main.';
+            }
+          }).catch(function () {
+            if (!catChoisieManuellement) {
+              note.textContent = 'Aucun visage détecté (et la scène est hors ligne) : choisissez la catégorie à la main.';
+            }
+          });
+          return;
+        }
+        note.textContent = 'Aucun visage détecté sur cet échantillon : choisissez la catégorie à la main.';
+        return;
+      }
+      if (catChoisieManuellement) {
+        /* vous avez déjà choisi : on n'y touche pas, on se contente
+           de montrer ce que le robot avait vu */
+        note.textContent = 'Le robot avait vu : « ' + nomCategorie(meilleur) +
+          ' » — votre choix manuel est conservé.';
+        return;
+      }
+      $('#sou-cat').value = meilleur;
+      note.textContent = 'Catégorie proposée automatiquement : « ' + nomCategorie(meilleur) +
+        ' » — vous pouvez la changer.';
+    });
+  }
+
   $('#adm-fichier').addEventListener('change', function () {
     var fichiers = Array.prototype.slice.call(this.files || []);
     this.value = '';
@@ -1106,11 +1188,14 @@ window.__demarrerAdmin = function () {
     var carte = $('#carte-assistant');
     carte.hidden = false;
     carte.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    analyserLot(fichiers);
   });
 
   function fermerAssistant() {
     fichiersEnAttente = [];
     $('#carte-assistant').hidden = true;
+    var note = $('#sou-analyse');
+    if (note) note.textContent = '';
   }
 
   function traiterLot(datePrise, moment, cat, legende) {
