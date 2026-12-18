@@ -758,6 +758,18 @@ section.zone:nth-of-type(even) .recit-bloc { background: var(--creme); }
   color: var(--texte-doux); font-size: .9rem; line-height: 1.55;
 }
 
+/* Filtre « Vidéos » dans la galerie (Étape 13) : la vignette garde
+   le style des photos, avec la pastille ▶ et sans loupe de zoom. */
+.vignette.video-vignette { cursor: pointer; }
+.vignette.video-vignette .loupe { display: none; }
+.vignette.video-vignette .video-lecture {
+  width: 56px; height: 56px; font-size: 1.35rem;
+}
+.vignette.video-vignette:hover .video-lecture {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: var(--dore); color: var(--sur-or);
+}
+
 /* ---------- Famille & invités ---------- */
 .bloc-famille { margin-bottom: 46px; }
 .bloc-famille:last-child { margin-bottom: 0; }

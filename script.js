@@ -719,6 +719,20 @@
       zoneFiltres.appendChild(b);
     });
 
+    /* --- filtre « Vidéos » (Étape 13) ---
+       Les vidéos ont leur propre affichage dans la même grille :
+       image d'aperçu + pastille ▶, lecture au clic dans le lecteur.
+       Ce filtre n'existe que s'il y a au moins une vidéo. */
+    var videos = window.VIDEOS || [];
+    if (videos.length) {
+      var boutonVideos = document.createElement('button');
+      boutonVideos.className = 'filtre';
+      boutonVideos.type = 'button';
+      boutonVideos.dataset.cat = 'videos';
+      boutonVideos.innerHTML = 'Vidéos <span class="compte">' + videos.length + '</span>';
+      zoneFiltres.appendChild(boutonVideos);
+    }
+
     zoneFiltres.addEventListener('click', function (e) {
       var b = e.target.closest('.filtre');
       if (!b) return;
@@ -731,6 +745,11 @@
     grille.addEventListener('click', function (e) {
       var v = e.target.closest('.vignette');
       if (!v) return;
+      /* vignette vidéo → lecteur vidéo (jamais la visionneuse photos) */
+      if (v.dataset.video !== undefined) {
+        ouvrirVideo(parseInt(v.dataset.video, 10));
+        return;
+      }
       ouvrirVisionneuse(parseInt(v.dataset.index, 10));
     });
 
@@ -765,6 +784,15 @@
 
   function reagirCherche() {
     var cat = galerie.catActive || 'tout';
+
+    /* --- mode « Vidéos » (Étape 13) : la grille montre les vidéos,
+       pas les photos. La visionneuse, le film et le téléchargement
+       restent réservés aux photos. --- */
+    if (cat === 'videos') {
+      afficherVideos();
+      return;
+    }
+
     var base = cat === 'tout'
       ? galerie.liste.slice()
       : galerie.liste.filter(function (p) { return p.cat === cat; });
@@ -785,6 +813,86 @@
     galerie.enCours = 0;
     $('#grille').innerHTML = '';
     ajouterLot();
+  }
+
+  /* ---------- Mode « Vidéos » dans la galerie (Étape 13) ----------
+     La grille affiche les images d'aperçu des vidéos avec une
+     pastille ▶ : aucun fichier vidéo ne se télécharge tant que
+     l'invité n'a pas cliqué (forfait mobile préservé). */
+  function afficherVideos() {
+    var grille = $('#grille');
+    var vide   = $('#galerie-vide');
+    if (!grille) return;
+
+    /* on garde l'index d'origine : la recherche peut trier la liste,
+       le lecteur doit ouvrir la bonne vidéo dans window.VIDEOS */
+    var liste = (window.VIDEOS || []).map(function (v, i) { return { v: v, i: i }; });
+
+    if (galerie.recherche) {
+      liste = liste.filter(function (o) {
+        var fichier = (o.v.src || '').split('/').pop().replace(/\.[a-z0-9]+$/i, '');
+        var champs = [o.v.titre || '', o.v.texte || '', fichier];
+        for (var i = 0; i < champs.length; i++) {
+          if (epure(champs[i]).indexOf(galerie.recherche) !== -1) return true;
+        }
+        return false;
+      });
+    }
+
+    galerie.affichees = [];   /* rien pour la visionneuse ni le film */
+    galerie.enCours = 0;
+    grille.innerHTML = '';
+    var ancien = $('#bouton-plus');
+    if (ancien) ancien.remove();
+
+    if (!liste.length) {
+      if (vide) vide.hidden = false;
+      var texteVide = $('#galerie-vide-texte');
+      var noteVide  = $('#galerie-vide-note');
+      if (texteVide && galerie.recherche) {
+        texteVide.textContent = 'Aucune vidéo ne correspond à « ' + $('#cherche').value + ' ».';
+        if (noteVide) noteVide.hidden = true;
+      } else if (texteVide) {
+        texteVide.textContent = 'Aucune vidéo pour le moment.';
+        if (noteVide) noteVide.hidden = true;
+      }
+      return;
+    }
+    if (vide) vide.hidden = true;
+
+    liste.forEach(function (o) {
+      grille.appendChild(creerVignetteVideo(o.v, o.i));
+    });
+    observerApparitions();
+  }
+
+  function creerVignetteVideo(video, index) {
+    var b = document.createElement('button');
+    b.className = 'vignette video-vignette apparait';
+    b.type = 'button';
+    b.dataset.video = index;
+    b.setAttribute('aria-label', 'Lire la vidéo : ' + (video.titre || 'Notre invitation'));
+
+    var img = document.createElement('img');
+    img.src = video.poster || '';
+    img.alt = video.titre || '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    b.appendChild(img);
+
+    var pastille = document.createElement('span');
+    pastille.className = 'video-lecture';
+    pastille.setAttribute('aria-hidden', 'true');
+    pastille.textContent = '\u25B6';
+    b.appendChild(pastille);
+
+    if (video.titre) {
+      var et = document.createElement('span');
+      et.className = 'etiquette';
+      et.textContent = video.titre;
+      b.appendChild(et);
+    }
+    return b;
   }
 
   function initRecherche() {
